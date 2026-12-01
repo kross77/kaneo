@@ -125,5 +125,10 @@ describe("ProjectLayout access states", () => {
     expect(backlog.getAttribute("href")).toBe(
       "/dashboard/workspace/$workspaceId/project/$projectId/backlog",
     );
+    const wiki = screen.getByRole("link", { name: "navigation:sidebar.wiki" });
+    expect(wiki.getAttribute("aria-current")).toBeNull();
+    expect(wiki.getAttribute("href")).toBe(
+      "/dashboard/workspace/$workspaceId/project/$projectId/wiki",
+    );
   });
 });

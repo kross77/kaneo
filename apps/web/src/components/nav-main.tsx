@@ -8,6 +8,7 @@ import {
   Users,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { NavWiki } from "@/components/nav-wiki";
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -47,7 +48,7 @@ export function NavMain() {
     (notification) => !notification.isRead,
   ).length;
 
-  const navItems: NavItem[] = [
+  const topItems: NavItem[] = [
     { title: t("navigation:sidebar.home"), icon: House, url: homeUrl },
     {
       title: t("navigation:sidebar.inbox"),
@@ -62,6 +63,9 @@ export function NavMain() {
       url: `${homeUrl}/my-tasks`,
       count: assignedTasks?.total,
     },
+  ];
+
+  const bottomItems: NavItem[] = [
     {
       title: t("navigation:sidebar.members"),
       icon: Users,
@@ -71,7 +75,7 @@ export function NavMain() {
 
   // Invitations to other workspaces only matter while one is waiting.
   if (invitations.length > 0) {
-    navItems.push({
+    bottomItems.push({
       title: t("navigation:sidebar.invitations"),
       icon: Mail,
       url: "/dashboard/invitations",
@@ -80,11 +84,11 @@ export function NavMain() {
     });
   }
 
-  return (
+  const renderItems = (items: NavItem[]) => (
     <SidebarGroup className="gap-1 p-2">
       <SidebarGroupContent>
         <SidebarMenu className="gap-0.5">
-          {navItems.map((item) => (
+          {items.map((item) => (
             <SidebarMenuItem key={item.url}>
               <SidebarMenuButton
                 tooltip={item.title}
@@ -113,5 +117,13 @@ export function NavMain() {
         </SidebarMenu>
       </SidebarGroupContent>
     </SidebarGroup>
+  );
+
+  return (
+    <>
+      {renderItems(topItems)}
+      <NavWiki />
+      {renderItems(bottomItems)}
+    </>
   );
 }

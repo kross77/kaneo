@@ -969,4 +969,250 @@ export function registerTools(
     },
     async () => run(() => client.json("/api/notification")),
   );
+
+  registerTool(
+    "list_wiki_pages",
+    {
+      description:
+        "List wiki pages in a Kaneo workspace (metadata only, not document content).",
+      inputSchema: z.object({
+        workspaceId: nonEmptyString.describe("Workspace ID"),
+      }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          `/api/wiki/workspace/${encodeURIComponent(args.workspaceId)}`,
+          { method: "GET" },
+        ),
+      ),
+  );
+
+  registerTool(
+    "get_wiki_page",
+    {
+      description: "Get a single wiki page by ID in a Kaneo workspace.",
+      inputSchema: z.object({ id: nonEmptyString.describe("Wiki page ID") }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(`/api/wiki/${encodeURIComponent(args.id)}`, {
+          method: "GET",
+        }),
+      ),
+  );
+
+  registerTool(
+    "create_wiki_page",
+    {
+      description:
+        "Create a wiki page in a Kaneo workspace (document or collection).",
+      inputSchema: z.object({
+        workspaceId: nonEmptyString.describe("Workspace ID"),
+        title: optionalNonEmptyString.describe("Page title"),
+        parentId: optionalNonEmptyString.describe("Parent page ID"),
+        type: z.enum(["doc", "collection"]).optional().describe("Page type"),
+        visibility: z
+          .enum(["workspace", "private"])
+          .optional()
+          .describe("Page visibility"),
+      }),
+    },
+    async (args) =>
+      run(() =>
+        client.json("/api/wiki", {
+          method: "POST",
+          body: JSON.stringify({
+            workspaceId: args.workspaceId,
+            ...(args.title !== undefined ? { title: args.title } : {}),
+            ...(args.parentId !== undefined ? { parentId: args.parentId } : {}),
+            ...(args.type !== undefined ? { type: args.type } : {}),
+            ...(args.visibility !== undefined
+              ? { visibility: args.visibility }
+              : {}),
+          }),
+        }),
+      ),
+  );
+
+  registerTool(
+    "move_wiki_page",
+    {
+      description:
+        "Move a wiki page within a Kaneo workspace (change parent and/or position). Pass parentId=null to move to the top level.",
+      inputSchema: z.object({
+        id: nonEmptyString.describe("Wiki page ID"),
+        parentId: z
+          .string()
+          .trim()
+          .min(1)
+          .nullable()
+          .describe("New parent page ID, or null for top level"),
+        position: z
+          .number()
+          .int()
+          .describe("Zero-based sibling position under the new parent"),
+      }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(`/api/wiki/${encodeURIComponent(args.id)}/move`, {
+          method: "POST",
+          body: JSON.stringify({
+            parentId: args.parentId,
+            position: args.position,
+          }),
+        }),
+      ),
+  );
+
+  registerTool(
+    "update_wiki_page",
+    {
+      description:
+        "Update wiki page metadata in a Kaneo workspace (title, icon, visibility, etc.).",
+      inputSchema: z.object({
+        id: nonEmptyString.describe("Wiki page ID"),
+        title: optionalNonEmptyString,
+        icon: z.string().optional(),
+        cover: z.string().optional(),
+        visibility: z.enum(["workspace", "private"]).optional(),
+        tags: z.array(nonEmptyString).optional(),
+        description: z.string().optional(),
+        props: z.record(z.string(), z.unknown()).optional(),
+      }),
+    },
+    async (args) => {
+      const { id, ...patch } = args;
+      return run(() =>
+        client.json(`/api/wiki/${encodeURIComponent(id)}`, {
+          method: "PATCH",
+          body: JSON.stringify(patch),
+        }),
+      );
+    },
+  );
+
+  registerTool(
+    "update_wiki_page_content",
+    {
+      description:
+        "Update wiki page document content in a Kaneo workspace (requires expectedDocGen for optimistic concurrency).",
+      inputSchema: z.object({
+        id: nonEmptyString.describe("Wiki page ID"),
+        content: z
+          .record(z.string(), z.unknown())
+          .describe("Block document JSON content"),
+        expectedDocGen: z
+          .number()
+          .int()
+          .describe("Current docGen from the page being edited"),
+      }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(`/api/wiki/${encodeURIComponent(args.id)}/content`, {
+          method: "PUT",
+          body: JSON.stringify({
+            content: args.content,
+            expectedDocGen: args.expectedDocGen,
+          }),
+        }),
+      ),
+  );
+
+  registerTool(
+    "search_wiki",
+    {
+      description: "Search wiki pages in a Kaneo workspace by query string.",
+      inputSchema: z.object({
+        workspaceId: nonEmptyString.describe("Workspace ID"),
+        q: nonEmptyString.describe("Search query"),
+      }),
+    },
+    async (args) => {
+      const qs = new URLSearchParams({ q: args.q });
+      return run(() =>
+        client.json(
+          `/api/wiki/workspace/${encodeURIComponent(args.workspaceId)}/search?${qs.toString()}`,
+          { method: "GET" },
+        ),
+      );
+    },
+  );
+
+  registerTool(
+    "trash_wiki_page",
+    {
+      description: "Move a wiki page to trash in a Kaneo workspace.",
+      inputSchema: z.object({ id: nonEmptyString.describe("Wiki page ID") }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(`/api/wiki/${encodeURIComponent(args.id)}/trash`, {
+          method: "POST",
+        }),
+      ),
+  );
+
+  registerTool(
+    "restore_wiki_page",
+    {
+      description: "Restore a wiki page from trash in a Kaneo workspace.",
+      inputSchema: z.object({ id: nonEmptyString.describe("Wiki page ID") }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(`/api/wiki/${encodeURIComponent(args.id)}/restore`, {
+          method: "POST",
+        }),
+      ),
+  );
+
+  registerTool(
+    "list_wiki_trash",
+    {
+      description: "List trashed wiki pages in a Kaneo workspace.",
+      inputSchema: z.object({
+        workspaceId: nonEmptyString.describe("Workspace ID"),
+      }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          `/api/wiki/workspace/${encodeURIComponent(args.workspaceId)}/trash`,
+          { method: "GET" },
+        ),
+      ),
+  );
+
+  registerTool(
+    "delete_wiki_page",
+    {
+      description:
+        "Permanently delete a wiki page in a Kaneo workspace (usually after trashing).",
+      inputSchema: z.object({ id: nonEmptyString.describe("Wiki page ID") }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(`/api/wiki/${encodeURIComponent(args.id)}`, {
+          method: "DELETE",
+        }),
+      ),
+  );
+
+  registerTool(
+    "list_wiki_backlinks",
+    {
+      description:
+        "List pages in a Kaneo workspace that link to the given wiki page.",
+      inputSchema: z.object({ id: nonEmptyString.describe("Wiki page ID") }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(`/api/wiki/${encodeURIComponent(args.id)}/backlinks`, {
+          method: "GET",
+        }),
+      ),
+  );
 }

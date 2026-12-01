@@ -11,6 +11,7 @@ import {
   PROJECT_ROUTE_PATHS,
   type ProjectRoute,
   resolveProjectView,
+  tasksViewFor,
 } from "@/components/project/views/project-views";
 import { useGoToProjectView } from "@/components/project/views/use-go-to-project-view";
 import { useProjectViewShortcuts } from "@/components/project/views/use-project-view-shortcuts";
@@ -63,6 +64,7 @@ export default function ProjectLayout({
     useState(false);
   const { background } = useBackgroundStore();
   const viewMode = useUserPreferencesStore((state) => state.viewMode);
+  const taskLayout = useUserPreferencesStore((state) => state.taskLayout);
 
   useProjectWebSocket(unavailableReason ? "" : projectId);
 
@@ -70,12 +72,18 @@ export default function ProjectLayout({
     activeView ??
     (location.pathname.includes("/backlog")
       ? "backlog"
-      : location.pathname.includes("/calendar")
-        ? "calendar"
-        : location.pathname.includes("/gantt")
-          ? "gantt"
-          : "board");
-  const currentView = resolveProjectView(resolvedRoute, viewMode);
+      : /\/wiki(?:\/|$)/.test(location.pathname)
+        ? "wiki"
+        : location.pathname.includes("/calendar")
+          ? "calendar"
+          : location.pathname.includes("/gantt")
+            ? "gantt"
+            : "board");
+  const onWiki = resolvedRoute === "wiki";
+  const currentView =
+    resolvedRoute === "wiki"
+      ? tasksViewFor(taskLayout, viewMode)
+      : resolveProjectView(resolvedRoute, viewMode);
   const showViews = showViewSwitcher && !unavailableReason;
 
   const goToView = useGoToProjectView({
@@ -156,6 +164,7 @@ export default function ProjectLayout({
                 workspaceId={workspaceId}
                 projectId={projectId}
                 currentView={currentView}
+                onWiki={onWiki}
                 onSelect={goToView}
               />
             )}
@@ -170,7 +179,11 @@ export default function ProjectLayout({
         </TooltipProvider>
       )}
 
-      <Layout.Content>
+      <Layout.Content
+        className={
+          onWiki ? "flex h-full min-h-0 flex-col overflow-hidden" : undefined
+        }
+      >
         {unavailableReason ? (
           <ProjectUnavailable
             reason={unavailableReason}

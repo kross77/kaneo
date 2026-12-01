@@ -36,6 +36,7 @@ import type {
 import { InMemoryBroadcastAdapter } from "./in-memory-broadcast-adapter";
 import { RedisBroadcastAdapter } from "./redis-broadcast-adapter";
 import { getProjectReadAccess } from "./project-read-access";
+import { listWorkspaceAudience } from "../workspace/lifecycle/list-workspace-audience";
 
 const INSTANCE_ID = randomUUID();
 let revocationDelivery: ReturnType<typeof createRevocationDelivery> | undefined;
@@ -1207,3 +1208,41 @@ subscribeToEvent<{
     tasks: data.tasks,
   });
 });
+
+type WikiPageEvent = {
+  workspaceId: string;
+  pageId: string;
+  userId?: string;
+};
+
+async function broadcastWikiUpdated(data: WikiPageEvent) {
+  const { workspaceId, pageId } = data;
+  if (!workspaceId || !pageId) return;
+
+  const message: UserBroadcastMessage = {
+    type: "WIKI_UPDATED",
+    workspaceId,
+    pageId,
+  };
+
+  for (const userId of await listWorkspaceAudience(workspaceId)) {
+    broadcastToUser(userId, message);
+  }
+}
+
+const wikiPageEvents = [
+  "wiki.page_created",
+  "wiki.page_updated",
+  "wiki.page_content_updated",
+  "wiki.page_trashed",
+  "wiki.page_restored",
+  "wiki.page_deleted",
+  "wiki.page_moved",
+  "wiki.collection_updated",
+] as const;
+
+for (const eventName of wikiPageEvents) {
+  subscribeToEvent<WikiPageEvent>(eventName, async (data) => {
+    await broadcastWikiUpdated(data);
+  });
+}

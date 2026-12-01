@@ -63,6 +63,7 @@ import updateTaskDescription from "./controllers/update-task-description";
 import updateTaskDueDate from "./controllers/update-task-due-date";
 import updateTaskPriority from "./controllers/update-task-priority";
 import updateTaskRecurrence from "./controllers/update-task-recurrence";
+import updateTaskSprint from "./controllers/update-task-sprint";
 import updateTaskStatus from "./controllers/update-task-status";
 import updateTaskTitle from "./controllers/update-task-title";
 import {
@@ -109,6 +110,7 @@ import {
   updateDueDateBody,
   updatePriorityBody,
   updateRecurrenceBody,
+  updateSprintBody,
   updateStatusBody,
   updateTaskBody,
   updateTitleBody,
@@ -552,6 +554,36 @@ const updateTaskStatusRoute = createRoute({
   },
 });
 
+const updateTaskSprintRoute = createRoute({
+  method: "put",
+  operationId: "updateTaskSprint",
+  path: "/sprint/{id}",
+  tags: ["Tasks"],
+  summary: "Update task sprint",
+  description: "Assign a task to a sprint, or clear the assignment with null.",
+  middleware: [
+    workspaceAccess.fromTask(),
+    requireWorkspacePermission({ task: ["update"] }),
+    requireEntitlement,
+  ] as const,
+  request: {
+    params: taskParam,
+    body: {
+      required: true,
+      content: { "application/json": { schema: updateSprintBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("The updated task", taskSchema),
+    400: errorResponse("Invalid body or sprint project mismatch"),
+    403: errorResponse(
+      "No access to the project, or missing task:update permission",
+    ),
+    404: errorResponse("Task or sprint not found"),
+    409: errorResponse("Cannot assign a task to a completed sprint"),
+  },
+});
+
 const updateTaskPriorityRoute = createRoute({
   method: "put",
   operationId: "updateTaskPriority",
@@ -939,6 +971,7 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       priority,
       status,
       userId,
+      sprintId,
       recurrence,
       customFields,
       draftAssetIds,
@@ -965,6 +998,7 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       dueDate: parsedDueDate,
       priority,
       status,
+      sprintId,
       recurrence,
       customFields,
       draftAssetIds,
@@ -1034,6 +1068,7 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       projectId,
       position,
       userId,
+      sprintId,
     } = c.req.valid("json");
 
     const currentUserId = c.get("userId");
@@ -1061,6 +1096,7 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       position,
       userId,
       currentUserId,
+      sprintId,
     );
 
     return c.json(task, 200);
@@ -1095,6 +1131,15 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
     const currentUserId = c.get("userId");
 
     const task = await updateTaskStatus({ id, status, currentUserId });
+
+    return c.json(task, 200);
+  })
+  .openapi(updateTaskSprintRoute, async (c) => {
+    const { id } = c.req.valid("param");
+    const { sprintId } = c.req.valid("json");
+    const currentUserId = c.get("userId");
+
+    const task = await updateTaskSprint({ id, sprintId, currentUserId });
 
     return c.json(task, 200);
   })

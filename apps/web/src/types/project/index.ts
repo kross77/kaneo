@@ -1,5 +1,6 @@
 import type { client } from "@kaneo/libs";
 import type { InferResponseType } from "hono/client";
+import type Sprint from "@/types/sprint";
 import type Task from "@/types/task";
 
 export type Project = Extract<
@@ -16,7 +17,7 @@ type ProjectWithTasksRaw = TasksApiResponse["data"];
 
 export type ProjectWithTasks = Omit<
   ProjectWithTasksRaw,
-  "archivedTasks" | "backgroundVersion" | "columns" | "plannedTasks"
+  "archivedTasks" | "backgroundVersion" | "columns" | "plannedTasks" | "sprints"
 > & {
   // Older cache fixtures and persisted query data predate board backgrounds.
   backgroundVersion?: string | null;
@@ -27,4 +28,5 @@ export type ProjectWithTasks = Omit<
     }
   >;
   plannedTasks: Task[];
+  sprints?: Sprint[];
 };

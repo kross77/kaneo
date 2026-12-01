@@ -193,6 +193,14 @@ export function useUserWebSocket() {
           if (message.type === "NOTIFICATION_CREATED") {
             queryClient.invalidateQueries({ queryKey: ["notifications"] });
           }
+          if (
+            message.type === "WIKI_UPDATED" &&
+            typeof message.workspaceId === "string"
+          ) {
+            void queryClient.invalidateQueries({
+              queryKey: ["wiki", message.workspaceId],
+            });
+          }
         } catch {
           // Ignore malformed messages
         }

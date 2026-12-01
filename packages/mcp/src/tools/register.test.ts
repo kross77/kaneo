@@ -578,4 +578,41 @@ describe("registerTools", () => {
       }),
     ]);
   });
+
+  it("moves a wiki page with parentId and position", async () => {
+    const { server, tools } = createServerMock();
+    const client = {
+      json: vi.fn().mockResolvedValue({ id: "page-1", parentId: null }),
+    };
+    registerTools(server as never, { client: client as never });
+
+    const result = await tools.get("move_wiki_page")?.handler({
+      id: "page-1",
+      parentId: null,
+      position: 0,
+    });
+
+    expect(client.json).toHaveBeenCalledWith("/api/wiki/page-1/move", {
+      method: "POST",
+      body: JSON.stringify({ parentId: null, position: 0 }),
+    });
+    expect(result?.isError).toBe(false);
+  });
+
+  it("restores a wiki page from trash", async () => {
+    const { server, tools } = createServerMock();
+    const client = {
+      json: vi.fn().mockResolvedValue({ id: "page-1", trashedAt: null }),
+    };
+    registerTools(server as never, { client: client as never });
+
+    const result = await tools.get("restore_wiki_page")?.handler({
+      id: "page-1",
+    });
+
+    expect(client.json).toHaveBeenCalledWith("/api/wiki/page-1/restore", {
+      method: "POST",
+    });
+    expect(result?.isError).toBe(false);
+  });
 });

@@ -13,7 +13,7 @@ const m = vi.hoisted(() => ({
   component: (() => null) as ComponentType,
   navigate: vi.fn(),
   update: vi.fn(),
-  tasks: [] as Record<string, unknown>[],
+  sprints: [] as Record<string, unknown>[],
 }));
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options: { component: ComponentType }) => {
@@ -29,32 +29,29 @@ vi.mock("@/components/common/project-layout", () => ({
   default: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 vi.mock("@/components/page-title", () => ({ default: () => null }));
-vi.mock("@/components/task/task-details-sheet", () => ({
-  default: () => null,
-}));
 vi.mock("@/hooks/queries/task/use-get-tasks", () => ({
   useGetTasks: () => ({
     data: {
       name: "Project",
       slug: "PROJ",
-      columns: [{ tasks: m.tasks }],
+      columns: [],
       plannedTasks: [],
+      sprints: m.sprints,
     },
   }),
 }));
-vi.mock("@/hooks/mutations/task/use-update-task", () => ({
-  useUpdateTask: () => ({ mutateAsync: m.update }),
+vi.mock("@/hooks/mutations/sprint/use-update-sprint", () => ({
+  useUpdateSprint: () => ({ mutateAsync: m.update }),
 }));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => false }));
 vi.mock("@/store/user-preferences", () => ({
   useUserPreferencesStore: () => 1,
 }));
-vi.mock("@/lib/i18n/domain", () => ({
-  getStatusLabel: (status: string) => status,
-  getPriorityLabel: (priority: string) => priority,
-}));
 vi.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string, opts?: { name?: string }) =>
+      opts?.name ? `${key}:${opts.name}` : key,
+  }),
   initReactI18next: { type: "3rdParty", init: vi.fn() },
 }));
 vi.mock("@/lib/toast", () => ({ toast: { error: vi.fn() } }));
@@ -104,19 +101,18 @@ beforeEach(() => {
   );
   vi.stubGlobal("PointerEvent", MouseEvent);
 });
-function task(id: string, startDate: string, dueDate: string) {
+function sprint(id: string, startDate: string, endDate: string) {
   return {
     id,
     projectId: "project",
-    title: id,
-    number: 1,
-    status: "to-do",
+    name: id,
+    status: "planned",
+    position: 0,
     startDate,
-    dueDate,
-    description: "",
-    labels: [],
-    priority: "low",
-    position: 1,
+    endDate,
+    completedAt: null,
+    createdAt: startDate,
+    updatedAt: startDate,
   };
 }
 function show() {
@@ -125,8 +121,8 @@ function show() {
 }
 
 describe("Gantt window UI", () => {
-  it("renders a bounded grid for a centuries-long legacy task and makes clipped bars safe to open", () => {
-    m.tasks = [task("Long-lived", "0001-01-01", "9999-12-31")];
+  it("renders a bounded grid for a centuries-long sprint and keeps clipped handles disabled", () => {
+    m.sprints = [sprint("Long-lived", "0001-01-01", "9999-12-31")];
     const { container } = show();
     const grids = Array.from(
       container.querySelectorAll<HTMLElement>(
@@ -144,25 +140,24 @@ describe("Gantt window UI", () => {
       screen.getByRole("button", { name: "tasks:gantt.resizeDue" }),
     ).toBeDisabled();
     fireEvent.pointerDown(
-      screen.getByRole("button", { name: "tasks:gantt.taskAriaLabel" }),
+      screen.getByRole("button", {
+        name: "tasks:sprints.ganttAriaLabel:Long-lived",
+      }),
       {
         button: 0,
       },
     );
-    expect(m.navigate).toHaveBeenCalledWith(
-      expect.objectContaining({ search: { taskId: "Long-lived" } }),
-    );
     expect(m.update).not.toHaveBeenCalled();
   });
 
-  it("can jump to a far-away task and navigate without losing its row", () => {
-    m.tasks = [
-      task("Ancient", "0001-01-01", "0001-01-02"),
-      task("Future", "9999-12-30", "9999-12-31"),
+  it("can jump to a far-away sprint and navigate without losing its row", () => {
+    m.sprints = [
+      sprint("Ancient", "0001-01-01", "0001-01-02"),
+      sprint("Future", "9999-12-30", "9999-12-31"),
     ];
     const { container } = show();
     const jump = screen.getAllByRole("button", {
-      name: "tasks:gantt.showTaskDates",
+      name: "tasks:sprints.showDates",
     });
     expect(jump).toHaveLength(2);
     fireEvent.click(jump[1]);
@@ -185,7 +180,7 @@ describe("Gantt window UI", () => {
   });
 
   it("supports entering a date directly while keeping the allocated period bounded", () => {
-    m.tasks = [task("Long-lived", "0001-01-01", "9999-12-31")];
+    m.sprints = [sprint("Long-lived", "0001-01-01", "9999-12-31")];
     const { container } = show();
     fireEvent.change(screen.getByLabelText("tasks:gantt.periodStart"), {
       target: { value: "2050-01-01" },

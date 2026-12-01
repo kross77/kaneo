@@ -19,6 +19,7 @@ import {
   externalLinkTable,
   labelTable,
   projectTable,
+  sprintTable,
   taskTable,
   taskRelationTable,
   userTable,
@@ -197,6 +198,7 @@ async function getTasksPage(
     assigneeId: userTable.id,
     assigneeImage: userTable.image,
     projectId: taskTable.projectId,
+    sprintId: taskTable.sprintId,
   };
 
   const query = db
@@ -459,6 +461,12 @@ async function getTasksPage(
       externalLinks: taskExternalLinksMap.get(task.id) || [],
     }));
 
+  const sprints = await db
+    .select()
+    .from(sprintTable)
+    .where(eq(sprintTable.projectId, projectId))
+    .orderBy(asc(sprintTable.position), asc(sprintTable.startDate));
+
   return {
     data: {
       id: project.id,
@@ -474,6 +482,7 @@ async function getTasksPage(
       columns,
       archivedTasks,
       plannedTasks,
+      sprints,
     },
     pagination: {
       total,

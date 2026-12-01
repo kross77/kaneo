@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import BacklogListView from "@/components/backlog-list-view";
 import { BacklogToolbarActions } from "@/components/backlog-list-view/backlog-toolbar-actions";
+import { CreateSprintDialog } from "@/components/backlog-list-view/create-sprint-dialog";
 import ProjectLayout from "@/components/common/project-layout";
 import PageTitle from "@/components/page-title";
 import { BoardLoadError } from "@/components/project/board-load-error";
@@ -53,6 +54,7 @@ function RouteComponent() {
   const project: ProjectWithTasks | undefined =
     storedProject?.id === projectId ? storedProject : data;
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
+  const [isCreateSprintOpen, setIsCreateSprintOpen] = useState(false);
   const [isMoveAllOpen, setIsMoveAllOpen] = useState(false);
   const [moveAllCount, setMoveAllCount] = useState(0);
   const { mutate: updateTask } = useUpdateTask();
@@ -150,6 +152,7 @@ function RouteComponent() {
             <BacklogToolbarActions
               onPlan={() => setIsTaskModalOpen(true)}
               onMoveAll={handleMoveAllPlannedToTodo}
+              onCreateSprint={() => setIsCreateSprintOpen(true)}
             />
           }
           display={
@@ -214,6 +217,12 @@ function RouteComponent() {
           projectId={projectId}
           onClose={() => setIsTaskModalOpen(false)}
           status="planned"
+        />
+
+        <CreateSprintDialog
+          open={isCreateSprintOpen}
+          onOpenChange={setIsCreateSprintOpen}
+          projectId={projectId}
         />
 
         <ConfirmDialog

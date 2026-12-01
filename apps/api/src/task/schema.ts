@@ -82,6 +82,11 @@ export const createTaskBody = z.object({
   priority,
   status: z.string().openapi({ description: "The target column's slug." }),
   userId: z.string().optional().openapi({ description: "Assignee, if any." }),
+  sprintId: z
+    .string()
+    .nullable()
+    .optional()
+    .openapi({ description: "Optional sprint to assign the task to." }),
   recurrence: taskRecurrenceSchema
     .optional()
     .openapi({ description: "Omit to create a task that does not repeat." }),
@@ -104,6 +109,11 @@ export const updateTaskBody = z.object({
   projectId: z.string(),
   position: z.number().int().min(0).max(MAX_TASK_POSITION),
   userId: z.string().optional(),
+  sprintId: z
+    .string()
+    .nullable()
+    .optional()
+    .openapi({ description: "Sprint assignment; null clears it." }),
 });
 
 export const moveTaskBody = z.object({
@@ -135,6 +145,12 @@ export const importTasksBody = z.object({
 
 export const updateStatusBody = z.object({ status: z.string() });
 export const updatePriorityBody = z.object({ priority });
+export const updateSprintBody = z.object({
+  sprintId: z
+    .string()
+    .nullable()
+    .openapi({ description: "Null clears the sprint assignment." }),
+});
 export const updateAssigneeBody = z.object({
   userId: z.string().nullable().openapi({ description: "Null unassigns." }),
 });

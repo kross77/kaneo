@@ -1,4 +1,5 @@
 import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
+import { sprintSchema } from "../sprint/response";
 import { taskRecurrenceSchema } from "./recurrence/schema";
 
 const priorityDescription = "One of: no-priority, low, medium, high, urgent.";
@@ -46,6 +47,9 @@ export const taskWithAssigneeSchema = taskSchema
     columnId: z.string().nullable().openapi({
       description:
         "The referenced workflow column; null for virtual statuses and legacy tasks without a column reference.",
+    }),
+    sprintId: z.string().nullable().optional().openapi({
+      description: "Sprint the task belongs to, if any.",
     }),
     isSubtask: z.boolean().optional(),
     subtaskCounts: z
@@ -117,6 +121,7 @@ export const boardTaskSchema = z
     assigneeId: z.string().nullable(),
     assigneeImage: z.string().nullable(),
     projectId: z.string(),
+    sprintId: z.string().nullable().optional(),
     isSubtask: z.boolean().optional(),
     subtaskCounts: z
       .object({
@@ -164,6 +169,7 @@ export const boardSchema = z
         columns: z.array(boardColumnSchema),
         archivedTasks: z.array(boardTaskSchema),
         plannedTasks: z.array(boardTaskSchema),
+        sprints: z.array(sprintSchema).optional(),
       })
       .openapi("Board"),
     pagination: z

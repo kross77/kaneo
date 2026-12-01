@@ -42,6 +42,7 @@ type Task = {
   assigneeImage?: string | null;
   projectId: string;
   columnId?: string | null;
+  sprintId?: string | null;
   isSubtask?: boolean;
   subtaskCounts?: { completed: number; total: number };
   labels?: TaskLabel[];

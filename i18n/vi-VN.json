@@ -2821,7 +2821,8 @@
 			"home": "Home",
 			"inbox": "Inbox",
 			"invitePeople": "Invite people",
-			"myTasks": "My tasks"
+			"myTasks": "My tasks",
+			"wiki": "Wiki"
 		},
 		"projectList": {
 			"viewProject": "Xem dự án",
@@ -3785,6 +3786,49 @@
 			"durationSeconds": "{{seconds, number}} giây",
 			"durationMinutes": "{{minutes, number}} phút",
 			"durationHoursMinutes": "{{hours, number}} giờ {{minutes, number}} phút"
+		},
+		"sprints": {
+			"label": "Sprint",
+			"create": "Create sprint",
+			"createTitle": "Create sprint",
+			"createDescription": "Set a name and date range for the sprint.",
+			"createSuccess": "Sprint created",
+			"createError": "Could not create sprint",
+			"name": "Name",
+			"namePlaceholder": "Sprint 1",
+			"startDate": "Start",
+			"endDate": "End",
+			"saving": "Saving…",
+			"start": "Start sprint",
+			"startSuccess": "Sprint started",
+			"startError": "Could not start sprint",
+			"complete": "Complete sprint",
+			"completeTitle": "Complete sprint",
+			"completeDescription": "Move incomplete tasks from {{name}} to the backlog or another sprint.",
+			"completeSuccess": "Sprint completed",
+			"completeError": "Could not complete sprint",
+			"incompleteDestination": "Incomplete tasks go to",
+			"destinationBacklog": "Backlog",
+			"activeBadge": "Active",
+			"noSprint": "No sprint",
+			"searchPlaceholder": "Search sprints",
+			"assignError": "Could not update sprint",
+			"updateDatesError": "Could not update sprint dates",
+			"boardScopeLabel": "Board scope",
+			"boardScopeSprint": "Sprint",
+			"boardScopeAll": "All tasks",
+			"ganttHeader": "Sprints",
+			"ganttEmpty": "No sprints yet",
+			"ganttEmptySubtitle": "Create a sprint in the backlog to plan it on the timeline.",
+			"ganttAriaLabel": "Sprint {{name}}",
+			"showDates": "Show sprint dates",
+			"showRail": "Show sprints",
+			"hideRail": "Hide sprints",
+			"status": {
+				"planned": "Planned",
+				"active": "Active",
+				"completed": "Completed"
+			}
 		}
 	},
 	"invitations": {
@@ -5110,5 +5154,28 @@
 		"permissions": {
 			"photos": "Kaneo dùng ảnh của bạn để đính kèm hình ảnh vào công việc và bình luận, cũng như làm ảnh hồ sơ."
 		}
+	},
+	"wiki": {
+		"pageTitle": "Wiki",
+		"newPage": "New page",
+		"newCollection": "New collection",
+		"searchPlaceholder": "Search wiki…",
+		"empty": "No pages yet",
+		"untitled": "Untitled",
+		"trash": "Trash",
+		"favorites": "Favorites",
+		"backlinks": "Backlinks",
+		"history": "History",
+		"share": "Share",
+		"import": "Import",
+		"export": "Export",
+		"comments": "Comments",
+		"saveConflict": "This page was updated elsewhere. Reload to continue.",
+		"addComment": "Add a comment…",
+		"restore": "Restore",
+		"linkCopied": "Share link copied",
+		"markdownPlaceholder": "Paste markdown…",
+		"noBacklinks": "No backlinks",
+		"noRevisions": "No revisions yet"
 	}
 }

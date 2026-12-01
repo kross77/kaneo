@@ -224,6 +224,8 @@ input:-webkit-autofill:active {
 }
 
 :root {
+  color-scheme: light;
+  --shadow: 0 10px 40px --alpha(var(--color-black) / 12%);
   --font-sans:
     "Geist Variable",
     ui-sans-serif,
@@ -337,6 +339,8 @@ input:-webkit-autofill:active {
 }
 
 .dark {
+  color-scheme: dark;
+  --shadow: 0 10px 40px --alpha(var(--color-black) / 45%);
   --accent: --alpha(var(--color-white) / 4%);
   --accent-foreground: var(--color-neutral-100);
   --background: color-mix(
@@ -522,6 +526,51 @@ input:-webkit-autofill:active {
       0 4px 16px color-mix(in srgb, var(--background) 68%, transparent);
   }
 
+  .wiki-salt-host {
+    position: relative;
+    isolation: isolate;
+    background: var(--background);
+  }
+
+  .wiki-salt-host .app {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .wiki-blocknote-stack {
+    --bn-colors-editor-background: transparent;
+    --bn-colors-editor-text: var(--foreground);
+  }
+
+  .wiki-blocknote-stack .bn-container {
+    background: transparent;
+  }
+
+  .wiki-blocknote-stack .bn-editor {
+    padding-inline: 0;
+    background: transparent;
+  }
+
+  .wiki-page-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 0.25rem;
+    padding: 0 0.2rem;
+    color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 10%, transparent);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .wiki-page-link:hover {
+    background: color-mix(in srgb, var(--primary) 18%, transparent);
+  }
+
+  .wiki-page-link-icon {
+    font-size: 0.85em;
+  }
+
   .kaneo-tiptap-bubble {
     display: inline-flex;
     align-items: center;
@@ -539,6 +588,16 @@ input:-webkit-autofill:active {
     height: 1.6rem;
     width: 1.6rem;
     padding: 0;
+  }
+
+  .kaneo-tiptap-bubble-type {
+    height: 1.6rem;
+    width: auto;
+    gap: 0.2rem;
+    padding: 0 0.4rem;
+    font-size: 0.72rem;
+    font-weight: 500;
+    line-height: 1;
   }
 
   .kaneo-tiptap-bubble-separator {
@@ -1025,22 +1084,55 @@ input:-webkit-autofill:active {
     color: color-mix(in srgb, var(--foreground) 40%, transparent);
   }
 
-  .kaneo-tiptap-content .ProseMirror table {
-    border-collapse: collapse;
+  /* Outer frame on .tableWrapper — collapse + overflow on <table> clips edges. */
+  .kaneo-tiptap-content .ProseMirror .tableWrapper {
+    overflow-x: auto;
     margin: 0.7rem 0;
-    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--foreground) 22%, var(--border));
+    border-radius: calc(var(--radius) - 3px);
+    background: var(--background);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border) 70%, transparent);
+  }
+
+  .kaneo-tiptap-content .ProseMirror table {
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 0;
+    overflow: visible;
     table-layout: fixed;
     width: 100%;
-    border: 1px solid var(--border);
-    border-radius: calc(var(--radius) - 3px);
+    border: 0;
   }
 
   .kaneo-tiptap-content .ProseMirror table td,
   .kaneo-tiptap-content .ProseMirror table th {
+    position: relative;
     min-width: 1em;
-    border: 1px solid color-mix(in srgb, var(--border) 84%, transparent);
+    border-right: 1px solid color-mix(in srgb, var(--foreground) 16%, var(--border));
+    border-bottom: 1px solid color-mix(in srgb, var(--foreground) 16%, var(--border));
     padding: 0.45rem 0.55rem;
     vertical-align: top;
+    box-sizing: border-box;
+  }
+
+  .kaneo-tiptap-content .ProseMirror table tr:first-child th,
+  .kaneo-tiptap-content .ProseMirror table tr:first-child td {
+    border-top: 0;
+  }
+
+  .kaneo-tiptap-content .ProseMirror table tr th:first-child,
+  .kaneo-tiptap-content .ProseMirror table tr td:first-child {
+    border-left: 0;
+  }
+
+  .kaneo-tiptap-content .ProseMirror table tr th:last-child,
+  .kaneo-tiptap-content .ProseMirror table tr td:last-child {
+    border-right: 0;
+  }
+
+  .kaneo-tiptap-content .ProseMirror table tr:last-child th,
+  .kaneo-tiptap-content .ProseMirror table tr:last-child td {
+    border-bottom: 0;
   }
 
   .kaneo-tiptap-content .ProseMirror table th {
@@ -1058,8 +1150,396 @@ input:-webkit-autofill:active {
     background: color-mix(in srgb, var(--primary) 16%, transparent);
   }
 
-  .kaneo-tiptap-content .ProseMirror .tableWrapper {
-    overflow-x: auto;
+  .kaneo-tiptap-content .ProseMirror .column-resize-handle {
+    position: absolute;
+    right: -2px;
+    top: 0;
+    bottom: -2px;
+    width: 4px;
+    z-index: 20;
+    background: color-mix(in srgb, var(--primary) 55%, transparent);
+    pointer-events: none;
+  }
+
+  .kaneo-tiptap-content .ProseMirror.resize-cursor {
+    cursor: col-resize;
+  }
+
+  /* Salt-inspired wiki blocks */
+  .wiki-callout {
+    display: flex;
+    gap: 0.65rem;
+    margin: 0.65rem 0;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+    border-radius: calc(var(--radius) - 2px);
+    background: color-mix(in srgb, var(--accent) 42%, transparent);
+  }
+
+  .wiki-callout[data-tone="warning"] {
+    background: color-mix(in srgb, #f59e0b 14%, var(--background));
+    border-color: color-mix(in srgb, #f59e0b 40%, var(--border));
+  }
+
+  .wiki-callout[data-tone="danger"] {
+    background: color-mix(in srgb, #ef4444 12%, var(--background));
+    border-color: color-mix(in srgb, #ef4444 38%, var(--border));
+  }
+
+  .wiki-callout[data-tone="success"] {
+    background: color-mix(in srgb, #22c55e 12%, var(--background));
+    border-color: color-mix(in srgb, #22c55e 38%, var(--border));
+  }
+
+  .wiki-callout[data-tone="info"] {
+    background: color-mix(in srgb, #3b82f6 12%, var(--background));
+    border-color: color-mix(in srgb, #3b82f6 38%, var(--border));
+  }
+
+  .wiki-callout[data-tone="amber"] {
+    background: color-mix(in srgb, #f97316 14%, var(--background));
+    border-color: color-mix(in srgb, #f97316 40%, var(--border));
+  }
+
+  .wiki-callout-emoji {
+    flex-shrink: 0;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 0;
+    border-radius: 0.35rem;
+    background: transparent;
+    font-size: 1.05rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .wiki-callout-emoji:hover {
+    background: color-mix(in srgb, var(--foreground) 6%, transparent);
+  }
+
+  .wiki-callout-content {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .wiki-callout-content > :first-child {
+    margin-top: 0;
+  }
+
+  .wiki-toc,
+  .wiki-subpages {
+    margin: 0.7rem 0;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+    border-radius: calc(var(--radius) - 2px);
+    background: color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+
+  .wiki-toc-title {
+    margin-bottom: 0.4rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--foreground) 55%, transparent);
+  }
+
+  .wiki-toc-empty {
+    font-size: 0.84rem;
+    color: color-mix(in srgb, var(--foreground) 52%, transparent);
+  }
+
+  .wiki-toc-entry {
+    display: block;
+    width: 100%;
+    border: 0;
+    border-radius: 0.3rem;
+    background: transparent;
+    padding: 0.28rem 0.35rem;
+    text-align: left;
+    font-size: 0.88rem;
+    color: var(--foreground);
+    cursor: pointer;
+  }
+
+  .wiki-toc-entry:hover {
+    background: color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+
+  .wiki-bookmark,
+  .wiki-bookmark-input,
+  .wiki-db-picker,
+  .wiki-db-embed,
+  .wiki-db-missing {
+    margin: 0.7rem 0;
+    border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+    border-radius: calc(var(--radius) - 2px);
+    background: color-mix(in srgb, var(--accent) 24%, transparent);
+  }
+
+  .wiki-bookmark {
+    display: flex;
+    gap: 0.7rem;
+    align-items: center;
+    padding: 0.7rem 0.85rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .wiki-bookmark:hover {
+    border-color: color-mix(in srgb, var(--ring) 45%, var(--border));
+  }
+
+  .wiki-bookmark-body {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .wiki-bookmark-url {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.88rem;
+    font-weight: 500;
+  }
+
+  .wiki-bookmark-host {
+    font-size: 0.74rem;
+    color: color-mix(in srgb, var(--foreground) 55%, transparent);
+  }
+
+  .wiki-bookmark-input,
+  .wiki-db-picker {
+    padding: 0.7rem 0.85rem;
+  }
+
+  .wiki-bookmark-input input,
+  .wiki-db-picker input {
+    width: 100%;
+    border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+    border-radius: 0.4rem;
+    background: var(--background);
+    padding: 0.45rem 0.55rem;
+    font-size: 0.88rem;
+    outline: none;
+  }
+
+  .wiki-db-picker-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    margin-top: 0.5rem;
+  }
+
+  .wiki-db-picker-list button,
+  .wiki-db-title {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 0.45rem;
+    border: 0;
+    border-radius: 0.35rem;
+    background: transparent;
+    padding: 0.4rem 0.45rem;
+    text-align: left;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+
+  .wiki-db-picker-list button:hover,
+  .wiki-db-title:hover {
+    background: color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+
+  .wiki-db-embed {
+    padding: 0.55rem 0.7rem 0.75rem;
+  }
+
+  .wiki-db-open {
+    margin-left: auto;
+    font-size: 0.74rem;
+    color: color-mix(in srgb, var(--foreground) 52%, transparent);
+  }
+
+  .wiki-db-missing {
+    padding: 0.7rem 0.85rem;
+    font-size: 0.86rem;
+    color: color-mix(in srgb, var(--foreground) 58%, transparent);
+  }
+
+  .wiki-embed iframe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: calc(var(--radius) - 2px);
+    background: #000;
+  }
+
+  .wiki-columns {
+    margin: 0.7rem 0;
+  }
+
+  .wiki-columns-bar {
+    display: inline-flex;
+    gap: 0.2rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .wiki-columns-n {
+    min-width: 1.6rem;
+    height: 1.4rem;
+    border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+    border-radius: 0.3rem;
+    background: transparent;
+    font-size: 0.72rem;
+    cursor: pointer;
+  }
+
+  .wiki-columns-n.is-on {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  .wiki-columns-grid {
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .wiki-columns[data-count="2"] .wiki-columns-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .wiki-columns[data-count="3"] .wiki-columns-grid {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  .wiki-column {
+    min-width: 0;
+    border: 1px dashed color-mix(in srgb, var(--border) 70%, transparent);
+    border-radius: 0.4rem;
+    padding: 0.35rem 0.55rem;
+  }
+
+  .wiki-page-link {
+    display: inline-flex;
+    align-items: baseline;
+    max-width: min(26rem, 85vw);
+    border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+    border-radius: 0.4rem;
+    background: color-mix(in srgb, var(--accent) 28%, transparent);
+    padding: 0.05rem 0.4rem;
+    color: var(--foreground);
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 500;
+    line-height: 1.35;
+    cursor: pointer;
+  }
+
+  .wiki-page-link:hover {
+    border-color: color-mix(in srgb, var(--ring) 50%, var(--border));
+  }
+
+  /* Salt-like page chrome */
+  .wiki-page-body {
+    width: 100%;
+  }
+
+  .wiki-page-cover {
+    position: relative;
+    width: 100%;
+    height: clamp(8.5rem, 22vh, 12.5rem);
+    background-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+
+  .wiki-page-icon-row {
+    position: relative;
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 0.75rem 1.5rem 0;
+  }
+
+  .wiki-page-body.has-cover .wiki-page-icon-row {
+    margin-top: -2.4rem;
+  }
+
+  .wiki-page-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 4.25rem;
+    height: 4.25rem;
+    border: 0;
+    border-radius: 0.85rem;
+    background: color-mix(in srgb, var(--background) 88%, transparent);
+    box-shadow: 0 1px 2px --alpha(var(--color-black) / 8%);
+    font-size: 2.4rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .wiki-page-icon:disabled {
+    cursor: default;
+  }
+
+  .wiki-page-head {
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 0.35rem 1.5rem 0.25rem;
+  }
+
+  .wiki-page-head.is-collection {
+    max-width: none;
+    margin: 0;
+    padding: 0.35rem 1.5rem 0.25rem;
+  }
+
+  .wiki-page-title {
+    display: block;
+    width: 100%;
+    resize: none;
+    overflow: hidden;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(1.85rem, 3vw, 2.35rem);
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    color: var(--foreground);
+    outline: none;
+  }
+
+  .wiki-page-title::placeholder {
+    color: color-mix(in srgb, var(--foreground) 35%, transparent);
+  }
+
+  .wiki-page-description {
+    display: block;
+    width: 100%;
+    resize: none;
+    overflow: hidden;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: color-mix(in srgb, var(--foreground) 72%, transparent);
+    outline: none;
+  }
+
+  .wiki-page-description::placeholder {
+    color: color-mix(in srgb, var(--foreground) 38%, transparent);
+  }
+
+  .wiki-editor-stack {
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 0.25rem 1.5rem 3rem;
   }
 
   .kaneo-tiptap-content .ProseMirror [data-type="kaneo-embed"] {
@@ -1670,4 +2150,26 @@ input:-webkit-autofill:active {
     cursor: grabbing !important;
   }
 
+}
+
+/* Unlayered so this wins over BlockNote's own palette. One theme. */
+html .bn-root[data-color-scheme="light"],
+html .bn-root[data-color-scheme="dark"] {
+  --bn-colors-editor-background: var(--background);
+  --bn-colors-editor-text: var(--foreground);
+  --bn-colors-menu-background: var(--popover);
+  --bn-colors-menu-text: var(--popover-foreground);
+  --bn-colors-tooltip-background: var(--foreground);
+  --bn-colors-tooltip-text: var(--background);
+  --bn-colors-hovered-background: var(--accent);
+  --bn-colors-hovered-text: var(--foreground);
+  --bn-colors-selected-background: var(--secondary);
+  --bn-colors-selected-text: var(--foreground);
+  --bn-colors-disabled-text: var(--muted-foreground);
+  --bn-colors-disabled-background: var(--muted);
+  --bn-colors-border: var(--border);
+  --bn-colors-side-menu: var(--muted-foreground);
+  --bn-colors-shadow: transparent;
+  --bn-font-family: var(--font-sans);
+  --bn-border-radius: var(--radius);
 }

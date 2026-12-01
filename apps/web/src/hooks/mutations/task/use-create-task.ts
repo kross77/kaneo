@@ -21,6 +21,7 @@ function useCreateTask() {
       customFields,
       draftAssetIds,
       recurrence,
+      sprintId,
     }: CreateTaskRequest) =>
       createTask(
         title,
@@ -34,6 +35,7 @@ function useCreateTask() {
         customFields,
         draftAssetIds,
         recurrence,
+        sprintId,
       ),
     onSuccess: (_data, variables) => {
       invalidateMyWork(queryClient);

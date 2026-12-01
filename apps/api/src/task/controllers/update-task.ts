@@ -1,7 +1,12 @@
 import { and, eq, getTableColumns, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
-import { columnTable, projectTable, taskTable } from "../../database/schema";
+import {
+  columnTable,
+  projectTable,
+  sprintTable,
+  taskTable,
+} from "../../database/schema";
 import { publishEvent } from "../../events";
 import {
   publishTaskMutation,
@@ -27,6 +32,7 @@ async function updateTask(
   position: number,
   userId?: string,
   currentUserId?: string,
+  sprintId?: string | null,
 ) {
   assertTaskPosition(position);
 
@@ -78,6 +84,33 @@ async function updateTask(
     ),
   });
 
+  let nextSprintId: string | null | undefined = sprintId;
+  if (sprintId) {
+    const [sprint] = await db
+      .select({
+        id: sprintTable.id,
+        status: sprintTable.status,
+        projectId: sprintTable.projectId,
+      })
+      .from(sprintTable)
+      .where(eq(sprintTable.id, sprintId))
+      .limit(1);
+    if (!sprint) {
+      throw new HTTPException(404, { message: "Sprint not found" });
+    }
+    if (sprint.projectId !== projectId) {
+      throw new HTTPException(400, {
+        message: "Sprint belongs to a different project",
+      });
+    }
+    if (sprint.status === "completed") {
+      throw new HTTPException(409, {
+        message: "Cannot assign a task to a completed sprint",
+      });
+    }
+    nextSprintId = sprint.id;
+  }
+
   const initialPosition = existingTask.position;
   const initialStatus = existingTask.status;
   const updatedTask = await db.transaction(async (tx) => {
@@ -128,6 +161,7 @@ async function updateTask(
         priority,
         position,
         userId: normalizedUserId ?? null,
+        ...(nextSprintId !== undefined ? { sprintId: nextSprintId } : {}),
       })
       .where(and(eq(taskTable.id, id), eq(taskTable.projectId, projectId)))
       .returning({

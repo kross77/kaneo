@@ -12,22 +12,51 @@ import {
   useSensors,
 } from "@dnd-kit/core";
 import { snapCenterToCursor } from "@dnd-kit/modifiers";
+import { format, parseISO } from "date-fns";
 import { produce } from "immer";
-import { Archive, Clock, Flag } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { Archive, Clock, Flag, Play, Square } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { useTranslation } from "react-i18next";
+import { Button } from "@/components/ui/button";
 import { priorityColorsTaskCard } from "@/constants/priority-colors";
+import { useStartSprint } from "@/hooks/mutations/sprint/use-start-sprint";
 import { useUpdateTask } from "@/hooks/mutations/task/use-update-task";
+import { useUpdateTaskSprint } from "@/hooks/mutations/task/use-update-task-sprint";
 import { useTaskViewShortcuts } from "@/components/project/task-view-keys/use-task-view-shortcuts";
 import { useCollapsedSections } from "@/hooks/use-collapsed-sections";
 import { cn } from "@/lib/cn";
+import { toast } from "@/lib/toast";
 import useBacklogBulkSelectionStore from "@/store/backlog-bulk-selection";
 import useProjectStore from "@/store/project";
 import type { ProjectWithTasks } from "@/types/project";
+import type Sprint from "@/types/sprint";
 import BacklogBulkToolbar from "../bulk-selection/backlog-bulk-toolbar";
 import CreateTaskModal from "../shared/modals/create-task-modal";
 import BacklogSection from "./backlog-section";
+import { CompleteSprintDialog } from "./complete-sprint-dialog";
+
+const PLANNED_SECTION = "planned";
+const ARCHIVED_SECTION = "archived";
+
+function sprintSectionId(sprintId: string) {
+  return `sprint:${sprintId}`;
+}
+
+function parseSprintSectionId(sectionId: string): string | null {
+  if (!sectionId.startsWith("sprint:")) return null;
+  return sectionId.slice("sprint:".length);
+}
+
+function formatSprintRange(sprint: Sprint) {
+  try {
+    const start = format(parseISO(sprint.startDate), "MMM d");
+    const end = format(parseISO(sprint.endDate), "MMM d");
+    return `${start} – ${end}`;
+  } catch {
+    return "";
+  }
+}
 
 type BacklogListViewProps = {
   project?: ProjectWithTasks;
@@ -41,6 +70,9 @@ function BacklogListView({
   const { t } = useTranslation();
   const reduceMotion = useReducedMotion();
   const { mutate: updateTask } = useUpdateTask();
+  const { mutate: updateTaskSprint } = useUpdateTaskSprint();
+  const { mutateAsync: startSprint, isPending: startingSprint } =
+    useStartSprint();
   const setProject = useProjectStore((state) => state.setProject);
   const setAvailableTasks = useBacklogBulkSelectionStore(
     (state) => state.setAvailableTasks,
@@ -54,23 +86,59 @@ function BacklogListView({
   );
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [activeColumn, setActiveColumn] = useState<string | null>(null);
+  const [createSprintId, setCreateSprintId] = useState<string | null>(null);
+  const [completeSprint, setCompleteSprint] = useState<Sprint | null>(null);
+
+  const openSprints = useMemo(
+    () =>
+      (project?.sprints ?? []).filter(
+        (sprint) => sprint.status !== "completed",
+      ),
+    [project?.sprints],
+  );
+  const hasActiveSprint = openSprints.some(
+    (sprint) => sprint.status === "active",
+  );
+
+  const plannedBySprint = useMemo(() => {
+    const planned = project?.plannedTasks ?? [];
+    const map = new Map<string | null, typeof planned>();
+    map.set(null, []);
+    for (const sprint of openSprints) {
+      map.set(sprint.id, []);
+    }
+    for (const task of planned) {
+      const key =
+        task.sprintId && map.has(task.sprintId) ? task.sprintId : null;
+      map.get(key)?.push(task);
+    }
+    return map;
+  }, [project?.plannedTasks, openSprints]);
 
   useEffect(() => {
     if (project) {
       const visibleTaskIds: string[] = [];
-      if (isExpanded("planned")) {
+      for (const sprint of openSprints) {
+        const sectionId = sprintSectionId(sprint.id);
+        if (isExpanded(sectionId)) {
+          visibleTaskIds.push(
+            ...(plannedBySprint.get(sprint.id) ?? []).map((task) => task.id),
+          );
+        }
+      }
+      if (isExpanded(PLANNED_SECTION)) {
         visibleTaskIds.push(
-          ...(project.plannedTasks || []).map((task) => task.id),
+          ...(plannedBySprint.get(null) ?? []).map((task) => task.id),
         );
       }
-      if (isExpanded("archived")) {
+      if (isExpanded(ARCHIVED_SECTION)) {
         visibleTaskIds.push(
           ...(project.archivedTasks || []).map((task) => task.id),
         );
       }
       setAvailableTasks(visibleTaskIds);
     }
-  }, [project, isExpanded, setAvailableTasks]);
+  }, [project, openSprints, plannedBySprint, isExpanded, setAvailableTasks]);
 
   useEffect(() => {
     clearFocus();
@@ -92,6 +160,28 @@ function BacklogListView({
     setActiveId(event.active.id);
   };
 
+  const resolveSectionForTaskId = useCallback(
+    (taskId: string) => {
+      const planned = project?.plannedTasks ?? [];
+      const archived = project?.archivedTasks ?? [];
+      const plannedTask = planned.find((task) => task.id === taskId);
+      if (plannedTask) {
+        if (
+          plannedTask.sprintId &&
+          openSprints.some((sprint) => sprint.id === plannedTask.sprintId)
+        ) {
+          return sprintSectionId(plannedTask.sprintId);
+        }
+        return PLANNED_SECTION;
+      }
+      if (archived.some((task) => task.id === taskId)) {
+        return ARCHIVED_SECTION;
+      }
+      return null;
+    },
+    [project, openSprints],
+  );
+
   const handleDragOver = (event: DragOverEvent) => {
     const { over } = event;
     if (!over || !activeId) {
@@ -99,22 +189,17 @@ function BacklogListView({
       return;
     }
 
-    if (over.id === "planned" || over.id === "archived") {
-      setOverColumnId(over.id.toString());
+    const overId = over.id.toString();
+    if (
+      overId === PLANNED_SECTION ||
+      overId === ARCHIVED_SECTION ||
+      overId.startsWith("sprint:")
+    ) {
+      setOverColumnId(overId);
       return;
     }
 
-    const taskId = over.id.toString();
-    const plannedTasks = project?.plannedTasks || [];
-    const archivedTasks = project?.archivedTasks || [];
-
-    if (plannedTasks.some((task) => task.id === taskId)) {
-      setOverColumnId("planned");
-    } else if (archivedTasks.some((task) => task.id === taskId)) {
-      setOverColumnId("archived");
-    } else {
-      setOverColumnId(null);
-    }
+    setOverColumnId(resolveSectionForTaskId(overId));
   };
 
   const moveTask = (activeTaskId: string, overId: string) => {
@@ -129,102 +214,105 @@ function BacklogListView({
     if (!activeTask) return;
 
     let targetSection = overId;
-    if (overId !== "planned" && overId !== "archived") {
-      if (plannedTasks.some((task) => task.id === overId)) {
-        targetSection = "planned";
-      } else if (archivedTasks.some((task) => task.id === overId)) {
-        targetSection = "archived";
-      } else {
-        return;
-      }
+    if (
+      overId !== PLANNED_SECTION &&
+      overId !== ARCHIVED_SECTION &&
+      !overId.startsWith("sprint:")
+    ) {
+      const resolved = resolveSectionForTaskId(overId);
+      if (!resolved) return;
+      targetSection = resolved;
     }
 
+    const sourceSection = resolveSectionForTaskId(activeTaskId);
+    if (!sourceSection) return;
+
+    const targetSprintId = parseSprintSectionId(targetSection);
+    const isTargetSprintOrPlanned =
+      targetSection === PLANNED_SECTION || targetSprintId != null;
+    const isSourceSprintOrPlanned =
+      sourceSection === PLANNED_SECTION ||
+      parseSprintSectionId(sourceSection) != null;
+
+    // Assigning between sprints / unassigned planned only changes sprintId.
+    if (
+      activeTask.status === "planned" &&
+      isSourceSprintOrPlanned &&
+      isTargetSprintOrPlanned
+    ) {
+      const nextSprintId = targetSprintId;
+      if ((activeTask.sprintId ?? null) === nextSprintId) {
+        return;
+      }
+
+      const updatedProject = produce(project, (draft) => {
+        const task = draft.plannedTasks?.find(
+          (item) => item.id === activeTaskId,
+        );
+        if (task) task.sprintId = nextSprintId;
+      });
+      setProject(updatedProject);
+      updateTaskSprint({
+        taskId: activeTaskId,
+        projectId: project.id,
+        sprintId: nextSprintId,
+      });
+      return;
+    }
+
+    // Status moves between planned/archived buckets (legacy backlog behavior).
+    if (
+      (targetSection !== PLANNED_SECTION &&
+        targetSection !== ARCHIVED_SECTION) ||
+      (sourceSection !== PLANNED_SECTION &&
+        sourceSection !== ARCHIVED_SECTION &&
+        !parseSprintSectionId(sourceSection))
+    ) {
+      return;
+    }
+
+    const normalizedTarget =
+      targetSection === ARCHIVED_SECTION ? ARCHIVED_SECTION : PLANNED_SECTION;
+    const normalizedSource =
+      activeTask.status === "archived" ? ARCHIVED_SECTION : PLANNED_SECTION;
+
     const updatedProject = produce(project, (draft) => {
-      const sourceSection =
-        activeTask.status === "planned"
+      const sourceList =
+        normalizedSource === PLANNED_SECTION
           ? draft.plannedTasks || []
           : draft.archivedTasks || [];
 
-      const sourceTaskIndex = sourceSection.findIndex(
+      const sourceTaskIndex = sourceList.findIndex(
         (task) => task.id === activeTaskId,
       );
-      const task = sourceSection[sourceTaskIndex];
-
+      const task = sourceList[sourceTaskIndex];
       if (!task) return;
 
-      if (activeTask.status === "planned") {
+      if (normalizedSource === PLANNED_SECTION) {
         draft.plannedTasks =
-          draft.plannedTasks?.filter((t) => t.id !== activeTaskId) || [];
+          draft.plannedTasks?.filter((item) => item.id !== activeTaskId) || [];
       } else {
         draft.archivedTasks =
-          draft.archivedTasks?.filter((t) => t.id !== activeTaskId) || [];
+          draft.archivedTasks?.filter((item) => item.id !== activeTaskId) || [];
       }
 
-      if (activeTask.status === targetSection) {
-        const targetSectionTasks =
-          activeTask.status === "planned"
-            ? draft.plannedTasks || []
-            : draft.archivedTasks || [];
+      if (normalizedSource === normalizedTarget) {
+        return;
+      }
 
-        let destinationIndex = targetSectionTasks.findIndex(
-          (t) => t.id === overId,
-        );
-
-        if (sourceTaskIndex <= destinationIndex) {
-          destinationIndex += 1;
-        }
-
-        if (activeTask.status === "planned") {
-          draft.plannedTasks?.splice(destinationIndex, 0, task);
-        } else {
-          draft.archivedTasks?.splice(destinationIndex, 0, task);
-        }
-
-        const finalTasks =
-          activeTask.status === "planned"
-            ? draft.plannedTasks || []
-            : draft.archivedTasks || [];
-
-        finalTasks.forEach((t, index) => {
-          updateTask({
-            ...t,
-            position: index,
-          });
-        });
+      task.status = normalizedTarget;
+      if (normalizedTarget === PLANNED_SECTION) {
+        task.sprintId = null;
+        draft.plannedTasks = [...(draft.plannedTasks || []), task];
       } else {
-        task.status = targetSection;
-
-        if (targetSection === "planned") {
-          draft.plannedTasks = [...(draft.plannedTasks || []), task];
-        } else {
-          draft.archivedTasks = [...(draft.archivedTasks || []), task];
-        }
-
-        const updatedTasks =
-          targetSection === "planned"
-            ? draft.plannedTasks || []
-            : draft.archivedTasks || [];
-
-        updatedTasks.forEach((t, index) => {
-          updateTask({
-            ...t,
-            status: targetSection,
-            position: index,
-          });
-        });
-
-        const sourceTasks =
-          activeTask.status === "planned"
-            ? draft.plannedTasks || []
-            : draft.archivedTasks || [];
-
-        sourceTasks.forEach((t, index) => {
-          updateTask({
-            ...t,
-            position: index,
-          });
-        });
+        draft.archivedTasks = [...(draft.archivedTasks || []), task];
       }
+
+      updateTask({
+        ...task,
+        status: normalizedTarget,
+        sprintId: normalizedTarget === PLANNED_SECTION ? null : task.sprintId,
+      });
     });
 
     setProject(updatedProject);
@@ -236,19 +324,33 @@ function BacklogListView({
     if (over) moveTask(active.id.toString(), over.id.toString());
   };
 
+  const allSectionIds = useMemo(
+    () => [
+      ...openSprints.map((sprint) => sprintSectionId(sprint.id)),
+      PLANNED_SECTION,
+      ARCHIVED_SECTION,
+    ],
+    [openSprints],
+  );
+
   useTaskViewShortcuts({
     layout: "list",
     selection: useBacklogBulkSelectionStore,
     getGroups: () => [
+      ...openSprints.map((sprint) => ({
+        id: sprintSectionId(sprint.id),
+        taskIds: (plannedBySprint.get(sprint.id) ?? []).map((task) => task.id),
+        collapsed: !isExpanded(sprintSectionId(sprint.id)),
+      })),
       {
-        id: "planned",
-        taskIds: (project?.plannedTasks ?? []).map((task) => task.id),
-        collapsed: !isExpanded("planned"),
+        id: PLANNED_SECTION,
+        taskIds: (plannedBySprint.get(null) ?? []).map((task) => task.id),
+        collapsed: !isExpanded(PLANNED_SECTION),
       },
       {
-        id: "archived",
+        id: ARCHIVED_SECTION,
         taskIds: (project?.archivedTasks ?? []).map((task) => task.id),
-        collapsed: !isExpanded("archived"),
+        collapsed: !isExpanded(ARCHIVED_SECTION),
       },
     ],
     project,
@@ -256,21 +358,20 @@ function BacklogListView({
     canMove: !disableDragDrop,
     onMove: moveTask,
     onToggleGroup: toggleSection,
-    onToggleAllGroups: () => toggleAllSections(["planned", "archived"]),
+    onToggleAllGroups: () => toggleAllSections(allSectionIds),
   });
 
-  const openPlannedTaskModal = useCallback(() => {
+  const openPlannedTaskModal = useCallback((sprintId?: string | null) => {
     setIsTaskModalOpen(true);
     setActiveColumn("planned");
+    setCreateSprintId(sprintId ?? null);
   }, []);
 
   if (!project) {
     return null;
   }
 
-  const plannedTasks = project.plannedTasks || [];
   const archivedTasks = project.archivedTasks || [];
-
   const activeTask =
     project.plannedTasks.find((task) => task.id === activeId) ||
     project.archivedTasks.find((task) => task.id === activeId);
@@ -291,24 +392,100 @@ function BacklogListView({
     >
       <div className="w-full h-full overflow-auto bg-muted/20">
         <div className="divide-y divide-border/50">
+          {openSprints.map((sprint) => {
+            const sectionId = sprintSectionId(sprint.id);
+            return (
+              <BacklogSection
+                key={sprint.id}
+                sectionId={sectionId}
+                title={sprint.name}
+                icon={Clock}
+                tasks={plannedBySprint.get(sprint.id) ?? []}
+                isExpanded={isExpanded(sectionId)}
+                showDropIndicator={
+                  activeId !== null && overColumnId === sectionId
+                }
+                onToggle={toggleSection}
+                onAddTask={() => openPlannedTaskModal(sprint.id)}
+                subtitle={formatSprintRange(sprint)}
+                badge={
+                  sprint.status === "active" ? (
+                    <span className="rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+                      {t("tasks:sprints.activeBadge")}
+                    </span>
+                  ) : null
+                }
+                actions={
+                  <>
+                    {sprint.status === "planned" && !hasActiveSprint ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        disabled={startingSprint}
+                        aria-label={t("tasks:sprints.start")}
+                        title={t("tasks:sprints.start")}
+                        onClick={() => {
+                          void (async () => {
+                            try {
+                              await startSprint({
+                                id: sprint.id,
+                                projectId: project.id,
+                              });
+                              toast.success(t("tasks:sprints.startSuccess"));
+                            } catch (error) {
+                              toast.error(
+                                error instanceof Error
+                                  ? error.message
+                                  : t("tasks:sprints.startError"),
+                              );
+                            }
+                          })();
+                        }}
+                      >
+                        <Play className="size-3.5" />
+                      </Button>
+                    ) : null}
+                    {sprint.status === "active" ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={t("tasks:sprints.complete")}
+                        title={t("tasks:sprints.complete")}
+                        onClick={() => setCompleteSprint(sprint)}
+                      >
+                        <Square className="size-3.5" />
+                      </Button>
+                    ) : null}
+                  </>
+                }
+              />
+            );
+          })}
+
           <BacklogSection
-            sectionId="planned"
+            sectionId={PLANNED_SECTION}
             title={t("tasks:backlog.sections.planned")}
             icon={Clock}
-            tasks={plannedTasks}
-            isExpanded={isExpanded("planned")}
-            showDropIndicator={activeId !== null && overColumnId === "planned"}
+            tasks={plannedBySprint.get(null) ?? []}
+            isExpanded={isExpanded(PLANNED_SECTION)}
+            showDropIndicator={
+              activeId !== null && overColumnId === PLANNED_SECTION
+            }
             onToggle={toggleSection}
-            onAddTask={openPlannedTaskModal}
+            onAddTask={() => openPlannedTaskModal(null)}
           />
 
           <BacklogSection
-            sectionId="archived"
+            sectionId={ARCHIVED_SECTION}
             title={t("tasks:backlog.sections.archived")}
             icon={Archive}
             tasks={archivedTasks}
-            isExpanded={isExpanded("archived")}
-            showDropIndicator={activeId !== null && overColumnId === "archived"}
+            isExpanded={isExpanded(ARCHIVED_SECTION)}
+            showDropIndicator={
+              activeId !== null && overColumnId === ARCHIVED_SECTION
+            }
             onToggle={toggleSection}
           />
         </div>
@@ -349,6 +526,18 @@ function BacklogListView({
         projectId={project?.id}
         onClose={() => setIsTaskModalOpen(false)}
         status={activeColumn ?? "planned"}
+        sprintId={createSprintId}
+      />
+
+      <CompleteSprintDialog
+        open={completeSprint != null}
+        onOpenChange={(open) => {
+          if (!open) setCompleteSprint(null);
+        }}
+        sprint={completeSprint}
+        destinations={openSprints.filter(
+          (sprint) => sprint.id !== completeSprint?.id,
+        )}
       />
 
       <BacklogBulkToolbar />

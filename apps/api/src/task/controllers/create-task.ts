@@ -7,6 +7,7 @@ import {
   columnTable,
   customFieldDefinitionTable,
   customFieldValueTable,
+  sprintTable,
   taskTable,
   projectTable,
   userTable,
@@ -63,6 +64,7 @@ async function createTask({
   description,
   priority,
   recurrence,
+  sprintId,
   customFields,
   draftAssetIds,
 }: {
@@ -76,6 +78,7 @@ async function createTask({
   description?: string;
   priority?: string;
   recurrence?: TaskRecurrence;
+  sprintId?: string | null;
   customFields?: CustomFieldInput[];
   draftAssetIds?: string[];
 }) {
@@ -160,6 +163,33 @@ async function createTask({
       message: "Create the task in an open column to make it repeat",
     });
 
+  let resolvedSprintId: string | null = null;
+  if (sprintId) {
+    const [sprint] = await db
+      .select({
+        id: sprintTable.id,
+        status: sprintTable.status,
+        projectId: sprintTable.projectId,
+      })
+      .from(sprintTable)
+      .where(eq(sprintTable.id, sprintId))
+      .limit(1);
+    if (!sprint) {
+      throw new HTTPException(404, { message: "Sprint not found" });
+    }
+    if (sprint.projectId !== projectId) {
+      throw new HTTPException(400, {
+        message: "Sprint belongs to a different project",
+      });
+    }
+    if (sprint.status === "completed") {
+      throw new HTTPException(409, {
+        message: "Cannot assign a task to a completed sprint",
+      });
+    }
+    resolvedSprintId = sprint.id;
+  }
+
   const createdTask = await db.transaction(async (tx) => {
     const taskNumber = await claimTaskNumber(projectId, tx);
     const nextPosition = await nextTaskPosition(
@@ -177,6 +207,7 @@ async function createTask({
         title: title || "",
         status: resolvedStatus,
         columnId: column?.id ?? null,
+        sprintId: resolvedSprintId,
         startDate: startDate || null,
         dueDate: dueDate || null,
         description: description || "",

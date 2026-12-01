@@ -683,6 +683,42 @@ export const calendarFeedTable = pgTable(
   (table) => [index("calendar_feed_project_id_idx").on(table.projectId)],
 );
 
+export type SprintStatus = "planned" | "active" | "completed";
+
+export const sprintTable = pgTable(
+  "sprint",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projectTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    name: text("name").notNull(),
+    status: text("status").$type<SprintStatus>().notNull().default("planned"),
+    position: integer("position").notNull().default(0),
+    startDate: timestamp("start_date", { mode: "date" }).notNull(),
+    endDate: timestamp("end_date", { mode: "date" }).notNull(),
+    completedAt: timestamp("completed_at", { mode: "date" }),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .default(utcNow)
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("sprint_projectId_idx").on(table.projectId),
+    uniqueIndex("sprint_one_active_per_project")
+      .on(table.projectId)
+      .where(sql`${table.status} = 'active'`),
+  ],
+);
+
 export const taskTable = pgTable(
   "task",
   {
@@ -708,6 +744,10 @@ export const taskTable = pgTable(
       onDelete: "set null",
       onUpdate: "cascade",
     }),
+    sprintId: text("sprint_id").references(() => sprintTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
     priority: text("priority").default("low").notNull(),
     startDate: timestamp("start_date", { mode: "date" }),
     dueDate: timestamp("due_date", { mode: "date" }),
@@ -730,6 +770,7 @@ export const taskTable = pgTable(
     index("task_dueDate_idx").on(table.dueDate),
     index("task_assigneeId_idx").on(table.userId),
     index("task_columnId_idx").on(table.columnId),
+    index("task_sprintId_idx").on(table.sprintId),
     unique("task_project_number_unique").on(table.projectId, table.number),
   ],
 );
@@ -1660,3 +1701,304 @@ export const dataMigrationTable = pgTable("data_migration", {
     .default(utcNow)
     .notNull(),
 });
+
+const tsvector = customType<{ data: string; driverData: string }>({
+  dataType() {
+    return "tsvector";
+  },
+});
+
+export const wikiPageTable = pgTable(
+  "wiki_page",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    projectId: text("project_id").references(() => projectTable.id, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    }),
+    parentId: text("parent_id"),
+    title: text("title").notNull().default(""),
+    icon: text("icon").notNull().default(""),
+    cover: text("cover").notNull().default(""),
+    type: text("type").notNull().default("doc"),
+    visibility: text("visibility").notNull().default("workspace"),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => userTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    position: integer("position").notNull().default(0),
+    props: jsonb("props")
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default(sql`'{}'::jsonb`),
+    tags: text("tags")
+      .array()
+      .$type<string[]>()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    description: text("description").notNull().default(""),
+    content: jsonb("content")
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default(sql`'{"type":"doc","content":[{"type":"paragraph"}]}'::jsonb`),
+    docGen: integer("doc_gen").notNull().default(0),
+    isTemplate: boolean("is_template").notNull().default(false),
+    snippet: text("snippet").notNull().default(""),
+    searchVector: tsvector("search_vector"),
+    trashedAt: timestamp("trashed_at", { mode: "date" }),
+    trashedBy: text("trashed_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .default(utcNow)
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("wiki_page_workspaceId_idx").on(table.workspaceId),
+    index("wiki_page_projectId_idx").on(table.projectId),
+    index("wiki_page_parentId_idx").on(table.parentId),
+    index("wiki_page_ownerId_idx").on(table.ownerId),
+    index("wiki_page_trashedAt_idx").on(table.trashedAt),
+    foreignKey({
+      columns: [table.parentId],
+      foreignColumns: [table.id],
+      name: "wiki_page_parent_id_wiki_page_id_fk",
+    }).onDelete("cascade"),
+  ],
+);
+
+export const wikiCollectionTable = pgTable("wiki_collection", {
+  pageId: text("page_id")
+    .primaryKey()
+    .references(() => wikiPageTable.id, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    }),
+  schema: jsonb("schema")
+    .$type<unknown[]>()
+    .notNull()
+    .default(sql`'[]'::jsonb`),
+  views: jsonb("views")
+    .$type<unknown[]>()
+    .notNull()
+    .default(sql`'[]'::jsonb`),
+  createdAt: timestamp("created_at", { mode: "date" })
+    .default(utcNow)
+    .notNull(),
+  updatedAt: timestamp("updated_at", { mode: "date" })
+    .default(utcNow)
+    .$onUpdate(() => new Date())
+    .notNull(),
+});
+
+export const wikiPageLinkTable = pgTable(
+  "wiki_page_link",
+  {
+    sourceId: text("source_id")
+      .notNull()
+      .references(() => wikiPageTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    targetId: text("target_id")
+      .notNull()
+      .references(() => wikiPageTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+  },
+  (table) => [
+    unique("wiki_page_link_source_target_unique").on(
+      table.sourceId,
+      table.targetId,
+    ),
+    index("wiki_page_link_targetId_idx").on(table.targetId),
+  ],
+);
+
+export const wikiRevisionTable = pgTable(
+  "wiki_revision",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    pageId: text("page_id")
+      .notNull()
+      .references(() => wikiPageTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    authorId: text("author_id").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    authorName: text("author_name").notNull().default(""),
+    title: text("title").notNull().default(""),
+    content: jsonb("content").$type<Record<string, unknown>>().notNull(),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+  },
+  (table) => [
+    index("wiki_revision_pageId_createdAt_idx").on(
+      table.pageId,
+      table.createdAt,
+    ),
+  ],
+);
+
+export const wikiCommentTable = pgTable(
+  "wiki_comment",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    pageId: text("page_id")
+      .notNull()
+      .references(() => wikiPageTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    blockId: text("block_id").notNull().default(""),
+    authorId: text("author_id").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    authorName: text("author_name").notNull().default(""),
+    body: text("body").notNull(),
+    anchor: jsonb("anchor").$type<Record<string, unknown>>(),
+    resolvedAt: timestamp("resolved_at", { mode: "date" }),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+  },
+  (table) => [
+    index("wiki_comment_pageId_createdAt_idx").on(
+      table.pageId,
+      table.createdAt,
+    ),
+  ],
+);
+
+export const wikiNoteTable = pgTable(
+  "wiki_note",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    pageId: text("page_id")
+      .notNull()
+      .references(() => wikiPageTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    authorId: text("author_id").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    authorName: text("author_name").notNull().default(""),
+    agent: text("agent").notNull().default(""),
+    label: text("label").notNull().default(""),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+  },
+  (table) => [
+    index("wiki_note_pageId_createdAt_idx").on(table.pageId, table.createdAt),
+  ],
+);
+
+export const wikiFavoriteTable = pgTable(
+  "wiki_favorite",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => userTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    pageId: text("page_id")
+      .notNull()
+      .references(() => wikiPageTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    position: integer("position").notNull().default(0),
+  },
+  (table) => [
+    unique("wiki_favorite_user_page_unique").on(table.userId, table.pageId),
+    index("wiki_favorite_pageId_idx").on(table.pageId),
+  ],
+);
+
+export const wikiShareTable = pgTable(
+  "wiki_share",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    pageId: text("page_id")
+      .notNull()
+      .references(() => wikiPageTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    tokenHash: text("token_hash").notNull().unique(),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+  },
+  (table) => [index("wiki_share_pageId_idx").on(table.pageId)],
+);
+
+export const wikiFileTable = pgTable(
+  "wiki_file",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    pageId: text("page_id")
+      .notNull()
+      .references(() => wikiPageTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    objectKey: text("object_key").notNull().unique(),
+    filename: text("filename").notNull(),
+    mimeType: text("mime_type").notNull(),
+    size: integer("size").notNull().default(0),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+  },
+  (table) => [
+    index("wiki_file_pageId_idx").on(table.pageId),
+    index("wiki_file_workspaceId_idx").on(table.workspaceId),
+  ],
+);

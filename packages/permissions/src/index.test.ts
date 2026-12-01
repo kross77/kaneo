@@ -28,6 +28,7 @@ describe("@kaneo/permissions statement surface", () => {
       "assign",
     ]);
     expect(statement.label).toEqual(["create", "read", "update", "delete"]);
+    expect(statement.wiki).toEqual(["create", "read", "update", "delete"]);
     expect(statement.workspace).toEqual([
       "read",
       "update",
@@ -52,6 +53,7 @@ describe("built-in role privileges", () => {
     expect(viewer.statements.project).toEqual(["read"]);
     expect(viewer.statements.task).toEqual(["read"]);
     expect(viewer.statements.label).toEqual(["read"]);
+    expect(viewer.statements.wiki).toEqual(["read"]);
     expect(viewer.statements.workspace).toEqual(["read"]);
   });
 
@@ -61,6 +63,12 @@ describe("built-in role privileges", () => {
     expect(member.statements.task).not.toContain("delete");
     expect(member.statements.project).toContain("create");
     expect(member.statements.project).not.toContain("delete");
+    expect(member.statements.wiki).toEqual([
+      "create",
+      "read",
+      "update",
+      "delete",
+    ]);
     expect(member.statements.workspace).toEqual(["read"]);
   });
 

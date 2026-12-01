@@ -16,6 +16,7 @@ import {
   notificationTable,
   projectTable,
   sessionTable,
+  sprintTable,
   taskRelationTable,
   taskReminderSentTable,
   taskTable,
@@ -27,6 +28,15 @@ import {
   userNotificationWorkspaceRuleTable,
   userTable,
   verificationTable,
+  wikiCollectionTable,
+  wikiCommentTable,
+  wikiFavoriteTable,
+  wikiFileTable,
+  wikiNoteTable,
+  wikiPageLinkTable,
+  wikiPageTable,
+  wikiRevisionTable,
+  wikiShareTable,
   workflowRuleTable,
   workspaceRoleTable,
   workspaceTable,
@@ -105,12 +115,22 @@ export const projectTableRelations = relations(
     tasks: many(taskTable),
     assets: many(assetTable),
     columns: many(columnTable),
+    sprints: many(sprintTable),
     workflowRules: many(workflowRuleTable),
     githubIntegration: many(githubIntegrationTable),
     integrations: many(integrationTable),
     notificationWorkspaceProjects: many(userNotificationWorkspaceProjectTable),
+    wikiPages: many(wikiPageTable),
   }),
 );
+
+export const sprintTableRelations = relations(sprintTable, ({ one, many }) => ({
+  project: one(projectTable, {
+    fields: [sprintTable.projectId],
+    references: [projectTable.id],
+  }),
+  tasks: many(taskTable),
+}));
 
 export const columnTableRelations = relations(columnTable, ({ one, many }) => ({
   project: one(projectTable, {
@@ -147,6 +167,10 @@ export const taskTableRelations = relations(taskTable, ({ one, many }) => ({
   column: one(columnTable, {
     fields: [taskTable.columnId],
     references: [columnTable.id],
+  }),
+  sprint: one(sprintTable, {
+    fields: [taskTable.sprintId],
+    references: [sprintTable.id],
   }),
   timeEntries: many(timeEntryTable),
   activities: many(activityTable),
@@ -419,3 +443,117 @@ export const customFieldValueTableRelations = relations(
     }),
   }),
 );
+
+export const wikiPageTableRelations = relations(
+  wikiPageTable,
+  ({ one, many }) => ({
+    workspace: one(workspaceTable, {
+      fields: [wikiPageTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+    project: one(projectTable, {
+      fields: [wikiPageTable.projectId],
+      references: [projectTable.id],
+    }),
+    owner: one(userTable, {
+      fields: [wikiPageTable.ownerId],
+      references: [userTable.id],
+    }),
+    parent: one(wikiPageTable, {
+      fields: [wikiPageTable.parentId],
+      references: [wikiPageTable.id],
+      relationName: "wikiPageTree",
+    }),
+    children: many(wikiPageTable, { relationName: "wikiPageTree" }),
+    collection: one(wikiCollectionTable, {
+      fields: [wikiPageTable.id],
+      references: [wikiCollectionTable.pageId],
+    }),
+    comments: many(wikiCommentTable),
+    notes: many(wikiNoteTable),
+    revisions: many(wikiRevisionTable),
+    files: many(wikiFileTable),
+    shares: many(wikiShareTable),
+  }),
+);
+
+export const wikiCollectionTableRelations = relations(
+  wikiCollectionTable,
+  ({ one }) => ({
+    page: one(wikiPageTable, {
+      fields: [wikiCollectionTable.pageId],
+      references: [wikiPageTable.id],
+    }),
+  }),
+);
+
+export const wikiPageLinkTableRelations = relations(
+  wikiPageLinkTable,
+  ({ one }) => ({
+    source: one(wikiPageTable, {
+      fields: [wikiPageLinkTable.sourceId],
+      references: [wikiPageTable.id],
+      relationName: "wikiLinkSource",
+    }),
+    target: one(wikiPageTable, {
+      fields: [wikiPageLinkTable.targetId],
+      references: [wikiPageTable.id],
+      relationName: "wikiLinkTarget",
+    }),
+  }),
+);
+
+export const wikiRevisionTableRelations = relations(
+  wikiRevisionTable,
+  ({ one }) => ({
+    page: one(wikiPageTable, {
+      fields: [wikiRevisionTable.pageId],
+      references: [wikiPageTable.id],
+    }),
+  }),
+);
+
+export const wikiCommentTableRelations = relations(
+  wikiCommentTable,
+  ({ one }) => ({
+    page: one(wikiPageTable, {
+      fields: [wikiCommentTable.pageId],
+      references: [wikiPageTable.id],
+    }),
+  }),
+);
+
+export const wikiNoteTableRelations = relations(wikiNoteTable, ({ one }) => ({
+  page: one(wikiPageTable, {
+    fields: [wikiNoteTable.pageId],
+    references: [wikiPageTable.id],
+  }),
+}));
+
+export const wikiFavoriteTableRelations = relations(
+  wikiFavoriteTable,
+  ({ one }) => ({
+    page: one(wikiPageTable, {
+      fields: [wikiFavoriteTable.pageId],
+      references: [wikiPageTable.id],
+    }),
+    user: one(userTable, {
+      fields: [wikiFavoriteTable.userId],
+      references: [userTable.id],
+    }),
+  }),
+);
+
+export const wikiShareTableRelations = relations(wikiShareTable, ({ one }) => ({
+  page: one(wikiPageTable, {
+    fields: [wikiShareTable.pageId],
+    references: [wikiPageTable.id],
+  }),
+}));
+
+export const wikiFileTableRelations = relations(wikiFileTable, ({ one }) => ({
+  page: one(wikiPageTable, {
+    fields: [wikiFileTable.pageId],
+    references: [wikiPageTable.id],
+  }),
+}));

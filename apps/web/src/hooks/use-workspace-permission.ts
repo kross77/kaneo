@@ -71,6 +71,10 @@ export function useWorkspacePermission() {
       canManageTeam: () => can.manageTeam,
       canUpdateMembers: () => can.updateMembers,
       canRemoveMembers: () => can.removeMembers,
+      canReadWiki: () => can.readWiki,
+      canCreateWiki: () => can.createWiki,
+      canUpdateWiki: () => can.updateWiki,
+      canDeleteWiki: () => can.deleteWiki,
       // Escape hatch for ad-hoc permission checks (uncached). Prefer adding
       // a capability above.
       hasPermission: async (permissions: Record<string, string[]>) => {

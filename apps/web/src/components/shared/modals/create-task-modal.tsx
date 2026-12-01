@@ -77,6 +77,7 @@ import { getPriorityIcon } from "@/lib/priority";
 import { toast } from "@/lib/toast";
 import { useAutoGrowTextarea } from "@/hooks/use-auto-grow-textarea";
 import { stripLineBreaks } from "@/lib/strip-line-breaks";
+import { useBoardSprintScopeStore } from "@/store/board-sprint-scope";
 import useProjectStore from "@/store/project";
 import type Task from "@/types/task";
 import type { TaskRecurrence } from "@/types/task/recurrence";
@@ -87,6 +88,7 @@ type CreateTaskModalProps = {
   onClose: () => void;
   status?: string;
   projectId?: string;
+  sprintId?: string | null;
   instant?: boolean;
 };
 
@@ -134,6 +136,7 @@ function normalizeTask(
     assigneeId: task.assigneeId ?? task.userId ?? null,
     assigneeName: task.assigneeName ?? null,
     assigneeImage: task.assigneeImage ?? null,
+    sprintId: task.sprintId ?? null,
     labels: task.labels ?? [],
     externalLinks: task.externalLinks ?? [],
   };
@@ -142,6 +145,7 @@ function normalizeTask(
 function CreateTaskModalContent({
   open,
   onClose,
+  sprintId: initialSprintId,
   status,
   projectId,
   instant = false,
@@ -561,6 +565,19 @@ function CreateTaskModalContent({
         submitStatus = getInitialTaskColumn(workflow.data)?.slug ?? "planned";
       }
       didSubmitRef.current = true;
+      const boardScope = useBoardSprintScopeStore
+        .getState()
+        .getScope(resolvedProjectId);
+      const activeSprintId =
+        project?.id === resolvedProjectId
+          ? project.sprints?.find((sprint) => sprint.status === "active")?.id
+          : undefined;
+      const resolvedSprintId =
+        initialSprintId !== undefined
+          ? initialSprintId
+          : boardScope === "sprint"
+            ? (activeSprintId ?? null)
+            : undefined;
       const savedTask = normalizeTask(
         await createTask({
           title: title.trim(),
@@ -572,6 +589,7 @@ function CreateTaskModalContent({
           dueDate: dueDate ? dueDate.toISOString() : undefined,
           recurrence: canSetRecurrence ? (recurrence ?? undefined) : undefined,
           status: submitStatus,
+          sprintId: resolvedSprintId,
           draftAssetIds: stagedAssetsRef.current.filter((id) =>
             description.includes(`/asset/${id}`),
           ),

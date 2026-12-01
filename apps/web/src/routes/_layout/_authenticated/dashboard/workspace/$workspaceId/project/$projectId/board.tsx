@@ -10,6 +10,7 @@ import { BoardRefreshError } from "@/components/project/board-refresh-error";
 import { DisplaySection } from "@/components/project/display/display-section";
 import { TaskDisplayOptions } from "@/components/project/display/task-display-options";
 import { ActiveFiltersBar } from "@/components/project/task-filters/active-filters-bar";
+import { BoardSprintScopeToggle } from "@/components/project/toolbar/board-sprint-scope-toggle";
 import { ProjectToolbar } from "@/components/project/toolbar/project-toolbar";
 import { TaskCount } from "@/components/project/toolbar/task-count";
 import { useProjectTaskView } from "@/components/project/toolbar/use-project-task-view";
@@ -20,9 +21,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useGetTasks } from "@/hooks/queries/task/use-get-tasks";
 import { useBoardSort } from "@/hooks/use-board-sort";
 import { cn } from "@/lib/cn";
+import { filterProjectByActiveSprint } from "@/lib/filter-project-by-sprint";
 import { sortTasks } from "@/lib/sort-tasks";
 import { countColumnTasks } from "@/lib/task-filters/count-tasks";
 import { useBackgroundStore } from "@/store/background";
+import { useBoardSprintScopeStore } from "@/store/board-sprint-scope";
 import useProjectStore from "@/store/project";
 import { useUserPreferencesStore } from "@/store/user-preferences";
 import type { ProjectWithTasks } from "@/types/project";
@@ -107,6 +110,13 @@ function RouteComponent() {
     scope: "board",
   });
   const { descriptionSearch, filters } = view;
+  const boardSprintScope = useBoardSprintScopeStore((state) =>
+    state.getScope(projectId),
+  );
+  const activeSprint = useMemo(
+    () => project?.sprints?.find((sprint) => sprint.status === "active"),
+    [project?.sprints],
+  );
 
   const handleCloseTaskSheet = useCallback(() => {
     navigate({
@@ -122,17 +132,35 @@ function RouteComponent() {
     }
   }, [data, setProject]);
 
-  const sortedProject = useMemo(() => {
+  const scopedFilteredProject = useMemo(() => {
     const filteredProject = filters.filteredProject;
-    if (!filteredProject || sort.field === "position") return filteredProject;
+    if (!filteredProject) return filteredProject;
+    if (activeSprint && boardSprintScope === "sprint") {
+      return filterProjectByActiveSprint(filteredProject, activeSprint.id);
+    }
+    return filteredProject;
+  }, [filters.filteredProject, activeSprint, boardSprintScope]);
+
+  const scopedTotalProject = useMemo(() => {
+    if (!project) return project;
+    if (activeSprint && boardSprintScope === "sprint") {
+      return filterProjectByActiveSprint(project, activeSprint.id);
+    }
+    return project;
+  }, [project, activeSprint, boardSprintScope]);
+
+  const sortedProject = useMemo(() => {
+    if (!scopedFilteredProject || sort.field === "position") {
+      return scopedFilteredProject;
+    }
     return {
-      ...filteredProject,
-      columns: filteredProject.columns.map((column) => ({
+      ...scopedFilteredProject,
+      columns: scopedFilteredProject.columns.map((column) => ({
         ...column,
         tasks: sortTasks(column.tasks, sort),
       })),
     };
-  }, [filters.filteredProject, sort]);
+  }, [scopedFilteredProject, sort]);
 
   return (
     <ProjectLayout
@@ -142,6 +170,11 @@ function RouteComponent() {
       toolbar={
         <ProjectToolbar
           view={view}
+          actions={
+            activeSprint ? (
+              <BoardSprintScopeToggle projectId={projectId} />
+            ) : null
+          }
           display={
             <>
               <DisplaySection>
@@ -167,8 +200,8 @@ function RouteComponent() {
       }
       summary={
         <TaskCount
-          shown={countColumnTasks(filters.filteredProject)}
-          total={countColumnTasks(project)}
+          shown={countColumnTasks(scopedFilteredProject)}
+          total={countColumnTasks(scopedTotalProject)}
         />
       }
       filterBar={

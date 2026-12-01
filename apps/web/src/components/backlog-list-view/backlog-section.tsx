@@ -5,7 +5,7 @@ import {
 } from "@dnd-kit/sortable";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronRight, type Clock, Plus } from "lucide-react";
-import { memo, useState } from "react";
+import { memo, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/cn";
 import { EASE_OUT } from "@/lib/motion";
@@ -21,6 +21,9 @@ const BacklogSection = memo(function BacklogSection({
   showDropIndicator,
   onToggle,
   onAddTask,
+  subtitle,
+  badge,
+  actions,
 }: {
   sectionId: string;
   title: string;
@@ -30,6 +33,9 @@ const BacklogSection = memo(function BacklogSection({
   showDropIndicator: boolean;
   onToggle: (sectionId: string) => void;
   onAddTask?: () => void;
+  subtitle?: string;
+  badge?: ReactNode;
+  actions?: ReactNode;
 }) {
   const { t } = useTranslation();
   const [animateExpand, setAnimateExpand] = useState(false);
@@ -72,14 +78,21 @@ const BacklogSection = memo(function BacklogSection({
                   defaultValue: title,
                 })}
               </span>
+              {badge}
               <span className="text-xs text-muted-foreground mt-0.5">
                 {tasks.length}
               </span>
+              {subtitle ? (
+                <span className="text-xs text-muted-foreground mt-0.5 ml-1">
+                  {subtitle}
+                </span>
+              ) : null}
             </div>
           </div>
         </button>
 
         <div className="flex items-center gap-1">
+          {actions}
           {onAddTask && (
             <button
               type="button"

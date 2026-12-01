@@ -29,8 +29,11 @@ import {
 } from "./backchannel-logout";
 import billing from "./billing";
 import calendarFeed, { publicCalendarFeed } from "./calendar-feed";
+import wiki from "./wiki";
+import { publicWiki } from "./wiki/public";
 import column from "./column";
 import comment from "./comment";
+import sprint from "./sprint";
 import config from "./config";
 import customField from "./custom-field";
 import db, { getDatabase, schema } from "./database";
@@ -106,6 +109,7 @@ import { migrateSessionColumn } from "./utils/migrate-session-column";
 import { migrateWorkspaceUserEmail } from "./utils/migrate-workspace-user-email";
 import { normalizeApiServerUrl } from "./utils/openapi-spec";
 import { seedDefaultWorkspaceRoles } from "./utils/seed-default-workspace-roles";
+import { seedWikiRolePermissions } from "./utils/seed-wiki-role-permissions";
 import { drainSignInEmails } from "./utils/sign-in-email-tasks";
 import { validateWorkspaceAccess } from "./utils/validate-workspace-access";
 import { requireWorkspacePermission } from "./utils/require-workspace-permission";
@@ -441,6 +445,7 @@ export function createApp() {
     );
 
   api.route("/calendar-feed", publicCalendarFeed);
+  api.route("/wiki/public", publicWiki);
 
   api.post("/github-integration/webhook", handleGithubWebhookRoute);
 
@@ -817,10 +822,12 @@ export function createApp() {
   const calendarFeedApi = api.route("/calendar-feed", calendarFeed);
   const taskApi = api.route("/task", task);
   const columnApi = api.route("/column", column);
+  const sprintApi = api.route("/sprint", sprint);
   const activityApi = api.route("/activity", activity);
   const commentApi = api.route("/comment", comment);
   const timeEntryApi = api.route("/time-entry", timeEntry);
   const labelApi = api.route("/label", label);
+  const wikiApi = api.route("/wiki", wiki);
   const notificationApi = api.route("/notification", notification);
   const notificationPreferencesApi = api.route(
     "/notification-preferences",
@@ -985,6 +992,7 @@ export function createApp() {
     activityApi,
     billingApi,
     columnApi,
+    sprintApi,
     commentApi,
     configApi,
     discordIntegrationApi,
@@ -997,6 +1005,7 @@ export function createApp() {
     invitationApi,
     invitationPublicApi,
     labelApi,
+    wikiApi,
     notificationApi,
     notificationPreferencesApi,
     projectApi,
@@ -1050,6 +1059,7 @@ export async function runStartupTasks() {
   await migrateGitHubIntegration();
   await migrateColumns();
   await seedDefaultWorkspaceRoles();
+  await seedWikiRolePermissions();
 
   initializePlugins();
   initializeScheduler();
@@ -1120,6 +1130,7 @@ const {
   activityApi,
   billingApi,
   columnApi,
+  sprintApi,
   commentApi,
   configApi,
   discordIntegrationApi,
@@ -1132,6 +1143,7 @@ const {
   invitationApi,
   invitationPublicApi,
   labelApi,
+  wikiApi,
   mattermostIntegrationApi,
   notificationApi,
   notificationPreferencesApi,
@@ -1170,10 +1182,12 @@ export type AppType =
   | typeof calendarFeedApi
   | typeof taskApi
   | typeof columnApi
+  | typeof sprintApi
   | typeof activityApi
   | typeof commentApi
   | typeof timeEntryApi
   | typeof labelApi
+  | typeof wikiApi
   | typeof notificationApi
   | typeof notificationPreferencesApi
   | typeof searchApi
