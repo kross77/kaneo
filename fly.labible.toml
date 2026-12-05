@@ -1,0 +1,61 @@
+# Same Kaneo image as other instances. LABIBLE_AUTH switches this process
+# to the auth.labible.cloud bridge. Leave the flag unset for a stock login.
+app = "labible-kaneo"
+primary_region = "fra"
+
+[build]
+# Wiki/sprints live past public 2.49.0 — build from this tree + labible proxy.
+dockerfile = "Dockerfile.labible"
+
+[env]
+LABIBLE_AUTH = "true"
+LABIBLE_AUTH_PROJECT = "tasks"
+AUTH_BASE_URL = "https://auth.labible.cloud"
+KANEO_CLIENT_URL = "https://tasks.labible.cloud"
+POSTGRES_DB = "kaneo"
+POSTGRES_USER = "kaneo"
+POSTGRES_HOST = "labible-kaneo-pg.flycast"
+POSTGRES_PORT = "5432"
+DATABASE_POOL_MAX = "5"
+DISABLE_LOGIN_FORM = "true"
+DISABLE_PASSWORD_REGISTRATION = "true"
+DISABLE_GUEST_ACCESS = "true"
+DISABLE_EMAIL_OTP_SIGN_IN = "true"
+CUSTOM_OAUTH_CLIENT_ID = "labible-kaneo"
+CUSTOM_OAUTH_AUTHORIZATION_URL = "https://tasks.labible.cloud/labible-oidc/authorize"
+CUSTOM_OAUTH_TOKEN_URL = "https://tasks.labible.cloud/labible-oidc/token"
+CUSTOM_OAUTH_USER_INFO_URL = "https://tasks.labible.cloud/labible-oidc/userinfo"
+CUSTOM_OAUTH_SCOPES = "openid,profile,email"
+CUSTOM_OAUTH_NAME = "Labible"
+CUSTOM_OAUTH_AUTO_LOGIN = "true"
+CUSTOM_AUTH_PKCE = "true"
+# Sentry → Scroll Bugs (KANEO_API_KEY + SENTRY_WEBHOOK_SECRET via fly secrets)
+KANEO_SENTRY_BUGS_PROJECT_ID = "nwmzeds1kne2fmsi9xhqs9gi"
+KANEO_WORKSPACE_ID = "Ar1TUxprdAg88pqY4N5G91hiSf22wthu"
+KANEO_API_INTERNAL_PORT = "1337"
+S3_ENDPOINT = "https://fly.storage.tigris.dev"
+S3_BUCKET = "labible-tasks"
+S3_REGION = "auto"
+S3_FORCE_PATH_STYLE = "false"
+# Browser uploads PUT straight at this bucket. Without bucket CORS the
+# preflight has no Access-Control-Allow-Origin and the UI shows
+# "Failed to fetch". Rules live in tigris-cors.json (applied on the bucket).
+
+[http_service]
+internal_port = 8080
+force_https = true
+auto_stop_machines = "stop"
+auto_start_machines = true
+min_machines_running = 0
+
+[[http_service.checks]]
+interval = "30s"
+timeout = "5s"
+grace_period = "90s"
+method = "GET"
+path = "/api/health"
+
+[[vm]]
+cpu_kind = "shared"
+cpus = 1
+memory = "1gb"
