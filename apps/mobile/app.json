@@ -1,6 +1,6 @@
 {
 	"expo": {
-		"name": "Kaneo",
+		"name": "Teho Tasks",
 		"slug": "kaneo",
 		"version": "1.0.0",
 		"orientation": "portrait",
@@ -58,7 +58,7 @@
 			[
 				"expo-image-picker",
 				{
-					"photosPermission": "Kaneo uses your photos to attach images to tasks and comments, and for your profile photo.",
+					"photosPermission": "Teho Tasks uses your photos to attach images to tasks and comments, and for your profile photo.",
 					"cameraPermission": false,
 					"microphonePermission": false
 				}
