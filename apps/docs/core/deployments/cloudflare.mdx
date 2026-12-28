@@ -1,0 +1,54 @@
+---
+title: "Deploy on Cloudflare"
+description: "Serve the web app from a Worker and run the API in a Cloudflare Container."
+---
+
+The Cloudflare deployment in `deploy/cloudflare` serves the web app as Worker static assets. The same Worker forwards `/api` and WebSocket traffic to one Cloudflare Container that runs the standard API image. PostgreSQL stays outside Cloudflare.
+
+## Before you start
+
+- A Cloudflare account on the Workers Paid plan.
+- Docker with Buildx, Node.js, and the repository dependencies installed.
+- A PostgreSQL database that accepts TLS connections from the internet, such as a managed Postgres service.
+- The public URL for the instance: `https://kaneo.<your-subdomain>.workers.dev` or a hostname on a zone in the same account.
+
+## Deploy
+
+Sign in with `npx wrangler login`, or set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Then run from the repository root:
+
+```bash
+KANEO_PUBLIC_URL=https://kaneo.example.com \
+KANEO_DATABASE_URL='postgresql://user:password@host:5432/kaneo?sslmode=require' \
+pnpm cloudflare:deploy
+```
+
+The command builds the web app for that URL, builds the API image, and deploys the Worker. It stores `DATABASE_URL` as a Worker secret and generates `AUTH_SECRET` on the first deploy. Set `KANEO_AUTH_SECRET` to supply your own. A URL outside `workers.dev` is attached as a custom domain.
+
+Later deploys reuse the stored secrets:
+
+```bash
+KANEO_PUBLIC_URL=https://kaneo.example.com pnpm cloudflare:deploy
+```
+
+Add `--dry-run` to build and validate without uploading. Open the public URL and create the initial administrator account once the first container is provisioned.
+
+## Optional settings
+
+Every string variable or secret on the Worker is passed to the API. Add [email, sign-in, and storage settings](/core/installation/environment-variables) as Worker secrets:
+
+```bash
+npx wrangler secret put SMTP_HOST --config deploy/cloudflare/wrangler.jsonc
+```
+
+The API container restarts with the new settings on the next request. For CAPTCHA, also set `KANEO_TURNSTILE_SITE_KEY` when you run `pnpm cloudflare:deploy`.
+
+## Container behavior
+
+- One container serves all API traffic, so live updates work without Redis.
+- A cron trigger keeps the container running so reminders and webhooks continue. Set `KANEO_CONTAINER_KEEP_ALIVE` to `false` in `deploy/cloudflare/wrangler.jsonc` to let it sleep after 15 idle minutes. Scheduled jobs pause while it sleeps.
+- `KANEO_CONTAINER_INSTANCE` selects the container size. The default is `basic`.
+- Container disk is ephemeral. Use [object storage](/core/installation/object-storage-and-image-uploads) for attachments.
+
+## Try it locally
+
+Create `deploy/cloudflare/.dev.vars` with `DATABASE_URL` and `AUTH_SECRET`. The database address must be reachable from inside a Docker container. Run `pnpm cloudflare:dev` and open `http://localhost:8787`.

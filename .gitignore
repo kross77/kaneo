@@ -62,3 +62,8 @@ apps/web/.tanstack/
 # TypeScript incremental build state
 *.tsbuildinfo
 .vitest/
+
+# Cloudflare
+.wrangler/
+.dev.vars
+.dev.vars.*

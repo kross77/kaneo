@@ -23,6 +23,9 @@
     "typecheck": "vp run -r typecheck",
     "prepare": "husky",
     "format": "vp fmt",
+    "cloudflare:dev": "node ./deploy/cloudflare/scripts/dev.mjs",
+    "cloudflare:deploy": "node ./deploy/cloudflare/scripts/deploy.mjs",
+    "test:cloudflare": "node --test deploy/cloudflare/test/*.test.mjs",
     "build:dependencies": "vp run --fail-if-no-match --filter \"./packages/*\" --filter \"./plugins/*\" build"
   },
   "devDependencies": {

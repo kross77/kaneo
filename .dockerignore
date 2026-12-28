@@ -12,3 +12,6 @@
 .env.*
 !apps/web/.env.production
 *.log
+**/.wrangler
+**/.dev.vars
+**/.dev.vars.*

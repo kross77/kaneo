@@ -1,0 +1,44 @@
+{
+	"name": "kaneo",
+	"main": "src/index.mjs",
+	"compatibility_date": "2026-12-27",
+	"workers_dev": true,
+	"preview_urls": false,
+	"observability": {
+		"enabled": true,
+		"redact_query_string": true,
+		"traces": { "enabled": true, "head_sampling_rate": 0.1 },
+	},
+	"assets": {
+		"directory": "./dist",
+		"binding": "ASSETS",
+		"not_found_handling": "single-page-application",
+		"run_worker_first": ["/api", "/api/*", "/.well-known/*"],
+	},
+	"vars": {
+		"KANEO_CLIENT_URL": "",
+		"KANEO_CONTAINER_INSTANCE": "basic",
+		"KANEO_CONTAINER_KEEP_ALIVE": "true",
+	},
+	"triggers": {
+		"crons": ["*/5 * * * *"],
+	},
+	"containers": [
+		{
+			"class_name": "KaneoApi",
+			"scheduling_policy": "durable_object",
+			"images": {
+				"api": {
+					"dockerfile": "../../apps/api/Dockerfile",
+					"build_context": "../..",
+				},
+			},
+		},
+	],
+	"durable_objects": {
+		"bindings": [{ "name": "KANEO_API", "class_name": "KaneoApi" }],
+	},
+	"exports": {
+		"KaneoApi": { "type": "durable-object", "storage": "sqlite" },
+	},
+}

@@ -103,7 +103,8 @@
 							"core/installation/docker-compose",
 							"core/installation/drim",
 							"core/deployments/coolify",
-							"core/deployments/railway"
+							"core/deployments/railway",
+							"core/deployments/cloudflare"
 						]
 					},
 					{
