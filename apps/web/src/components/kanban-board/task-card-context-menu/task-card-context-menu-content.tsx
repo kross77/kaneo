@@ -42,6 +42,7 @@ import useProjectStore from "@/store/project";
 import type Task from "@/types/task";
 import { PriorityGlyph } from "@/components/task-chips/priority-glyph";
 import { DueDateSubmenu } from "./due-date-submenu";
+import { SprintSubmenu } from "./sprint-submenu";
 
 type TaskCardContext = {
   worskpaceId: string;
@@ -233,6 +234,8 @@ export default function TaskCardContextMenuContent({
       )}
 
       {canEdit && <DueDateSubmenu task={task} />}
+
+      {canEdit && <SprintSubmenu task={task} />}
 
       {canAssign && usersOptions && (
         <ContextMenuSub>

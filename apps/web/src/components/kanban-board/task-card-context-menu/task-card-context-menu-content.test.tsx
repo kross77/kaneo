@@ -124,6 +124,10 @@ vi.mock("@/store/project", () => ({
   }),
 }));
 
+vi.mock("./sprint-submenu", () => ({
+  SprintSubmenu: () => <div>tasks:sprints.label</div>,
+}));
+
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string, options?: { title?: string }) =>
@@ -180,6 +184,12 @@ describe("TaskCardContextMenuContent", () => {
     renderTask(task);
 
     expect(screen.getByText("tasks:actions.markAsPlanned")).toBeInTheDocument();
+  });
+
+  it("shows the sprint option for editable tasks", () => {
+    renderTask(task);
+
+    expect(screen.getByText("tasks:sprints.label")).toBeInTheDocument();
   });
 });
 
