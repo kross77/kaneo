@@ -220,6 +220,18 @@
             "type": "string",
             "description": "One of: no-priority, low, medium, high, urgent."
           },
+          "sprintId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sprintNumber": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "startDate": {
             "type": [
               "string",
@@ -912,6 +924,10 @@
           "lastTaskNumber": {
             "type": "number",
             "description": "Highest task number issued in this project; the next task gets this plus one."
+          },
+          "lastSprintNumber": {
+            "type": "number",
+            "description": "Highest sprint number issued in this project; the next sprint gets this plus one."
           }
         },
         "required": [
@@ -1122,6 +1138,12 @@
               "null"
             ]
           },
+          "sprintNumber": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "title": {
             "type": "string"
           },
@@ -1309,6 +1331,20 @@
           "priority": {
             "type": "string",
             "description": "One of: no-priority, low, medium, high, urgent."
+          },
+          "sprintId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The sprint this task belongs to, if any."
+          },
+          "sprintNumber": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "The sprint's per-project number, used in identifiers such as S-KAN-3."
           },
           "startDate": {
             "type": [
@@ -4838,6 +4874,60 @@
           "taskId",
           "fieldId",
           "value"
+        ]
+      },
+      "Sprint": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "number": {
+            "type": "number",
+            "description": "Per-project sprint counter shown as S-{projectSlug}-{number}."
+          },
+          "startDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "endDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "position": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "projectId",
+          "name",
+          "number",
+          "startDate",
+          "endDate",
+          "position",
+          "createdAt",
+          "updatedAt"
         ]
       },
       "ImportSourceProjectList": {
@@ -13373,6 +13463,13 @@
                     "type": "string",
                     "description": "Assignee, if any."
                   },
+                  "sprintId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Sprint in this project, if any."
+                  },
                   "recurrence": {
                     "allOf": [
                       {
@@ -13962,6 +14059,12 @@
                     ]
                   },
                   "userId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "sprintId": {
                     "type": [
                       "string",
                       "null"
@@ -26223,6 +26326,338 @@
           },
           "404": {
             "description": "Custom field not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/sprint/project/{projectId}": {
+      "get": {
+        "operationId": "getSprintsByProject",
+        "tags": [
+          "Sprints"
+        ],
+        "summary": "Get sprints",
+        "description": "Get all sprints for a project.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of sprints",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Sprint"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing read permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/sprint": {
+      "post": {
+        "operationId": "createSprint",
+        "tags": [
+          "Sprints"
+        ],
+        "summary": "Create sprint",
+        "description": "Create a sprint in a project.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "projectId": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "startDate": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "endDate": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "projectId",
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The created sprint",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sprint"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing project:update permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/sprint/{id}": {
+      "patch": {
+        "operationId": "updateSprint",
+        "tags": [
+          "Sprints"
+        ],
+        "summary": "Update sprint",
+        "description": "Update a sprint's name or dates.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "startDate": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "endDate": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated sprint",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sprint"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing project:update permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Sprint not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteSprint",
+        "tags": [
+          "Sprints"
+        ],
+        "summary": "Delete sprint",
+        "description": "Delete a sprint. Tasks in that sprint stay in the project and become unsprinted.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The deleted sprint",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sprint"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing project:update permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Sprint not found",
             "content": {
               "application/json": {
                 "schema": {

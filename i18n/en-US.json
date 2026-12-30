@@ -2674,6 +2674,21 @@
 			"fieldsTitle": "Fields",
 			"fieldsDescription": "Drag to change the order they appear in on a task."
 		},
+		"projectSprints": {
+			"pageTitle": "Sprints",
+			"title": "Sprints",
+			"subtitle": "Sprints for {{project}}. Tasks can belong to one sprint.",
+			"subtitleFallback": "Sprints for this project. Tasks can belong to one sprint.",
+			"listTitle": "Sprints",
+			"listDescription": "Each sprint gets an ID like S-KAN-1. Deleting a sprint leaves its tasks unsprinted.",
+			"namePlaceholder": "Sprint name",
+			"create": "Create sprint",
+			"createError": "Couldn't create the sprint.",
+			"empty": "No sprints yet",
+			"emptyDescription": "Create a sprint to group tasks and filter the board.",
+			"delete": "Delete {{name}}",
+			"deleteError": "Couldn't delete the sprint."
+		},
 		"sessions": {
 			"device": "{{browser}} on {{os}}",
 			"unknownDevice": "Unknown device",
@@ -3528,6 +3543,10 @@
 			"dates": "Dates",
 			"project": "Project"
 		},
+		"sprint": {
+			"label": "Sprint",
+			"none": "No sprint"
+		},
 		"move": {
 			"title": "Move task",
 			"projectLabel": "Destination project",
@@ -3553,6 +3572,12 @@
 			"dueDate": {
 				"updateError": "Failed to update task due date",
 				"clear": "Clear date"
+			},
+			"sprint": {
+				"placeholder": "Search sprints",
+				"create": "Create “{{name}}”",
+				"updateError": "Failed to update sprint",
+				"createError": "Failed to create sprint"
 			},
 			"recurrence": {
 				"toggle": "Repeat",
@@ -3654,7 +3679,8 @@
 				"priority": "Priority",
 				"assignee": "Assignee",
 				"dueDate": "Due date",
-				"labels": "Labels"
+				"labels": "Labels",
+				"sprint": "Sprint"
 			},
 			"operators": {
 				"isAnyOf": "is any of",

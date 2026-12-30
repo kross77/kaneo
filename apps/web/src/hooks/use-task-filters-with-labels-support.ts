@@ -24,6 +24,7 @@ const DEFAULT_FILTERS: BoardFilters = {
   dueDate: null,
   startDate: null,
   labels: null,
+  sprint: null,
   customFields: null,
   negated: null,
 };
@@ -37,6 +38,7 @@ const FILTER_KEYS: Array<keyof BoardFilters> = [
   "dueDate",
   "startDate",
   "labels",
+  "sprint",
   "customFields",
   "negated",
 ];
@@ -238,7 +240,8 @@ export function useTaskFiltersWithLabelsSupport(
       | "assignee"
       | "dueDate"
       | "startDate"
-      | "labels",
+      | "labels"
+      | "sprint",
     value: string,
   ) => {
     setFilters((prev) => {

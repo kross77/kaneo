@@ -3,6 +3,7 @@ import type { CustomFieldDefinition } from "@/components/project/custom-fields/t
 import useGetCustomFieldFilterValues from "@/hooks/queries/custom-field/use-get-custom-field-filter-values";
 import useGetCustomFieldsByProject from "@/hooks/queries/custom-field/use-get-custom-fields-by-project";
 import useGetLabelsByWorkspace from "@/hooks/queries/label/use-get-labels-by-workspace";
+import useGetSprintsByProject from "@/hooks/queries/sprint/use-get-sprints-by-project";
 import { useGetActiveWorkspaceUsers } from "@/hooks/queries/workspace-users/use-get-active-workspace-users";
 
 export type TaskFilterOptions = ReturnType<typeof useTaskFilterOptions>;
@@ -12,6 +13,7 @@ export function useTaskFilterOptions(projectId: string, workspaceId: string) {
   const { data: labels = [] } = useGetLabelsByWorkspace(workspaceId);
   const { data: rawCustomFields = [] } = useGetCustomFieldsByProject(projectId);
   const { data: filterValues = [] } = useGetCustomFieldFilterValues(projectId);
+  const { data: sprints = [] } = useGetSprintsByProject(projectId);
 
   const customFields = useMemo<CustomFieldDefinition[]>(
     () =>
@@ -36,5 +38,6 @@ export function useTaskFilterOptions(projectId: string, workspaceId: string) {
     labels,
     customFields,
     usedCustomFieldValues,
+    sprints,
   };
 }

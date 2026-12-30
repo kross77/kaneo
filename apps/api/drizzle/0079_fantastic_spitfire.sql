@@ -1,0 +1,20 @@
+CREATE TABLE "sprint" (
+	"id" text PRIMARY KEY NOT NULL,
+	"project_id" text NOT NULL,
+	"name" text NOT NULL,
+	"number" integer NOT NULL,
+	"start_date" timestamp,
+	"end_date" timestamp,
+	"position" integer DEFAULT 0 NOT NULL,
+	"created_at" timestamp DEFAULT (now() AT TIME ZONE 'utc') NOT NULL,
+	"updated_at" timestamp DEFAULT (now() AT TIME ZONE 'utc') NOT NULL,
+	CONSTRAINT "sprint_project_name_unique" UNIQUE("project_id","name"),
+	CONSTRAINT "sprint_project_number_unique" UNIQUE("project_id","number")
+);
+--> statement-breakpoint
+ALTER TABLE "project" ADD COLUMN "last_sprint_number" integer DEFAULT 0 NOT NULL;--> statement-breakpoint
+ALTER TABLE "task" ADD COLUMN "sprint_id" text;--> statement-breakpoint
+ALTER TABLE "sprint" ADD CONSTRAINT "sprint_project_id_project_id_fk" FOREIGN KEY ("project_id") REFERENCES "public"."project"("id") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
+CREATE INDEX "sprint_projectId_idx" ON "sprint" USING btree ("project_id");--> statement-breakpoint
+ALTER TABLE "task" ADD CONSTRAINT "task_sprint_id_sprint_id_fk" FOREIGN KEY ("sprint_id") REFERENCES "public"."sprint"("id") ON DELETE set null ON UPDATE cascade;--> statement-breakpoint
+CREATE INDEX "task_sprintId_idx" ON "task" USING btree ("sprint_id");

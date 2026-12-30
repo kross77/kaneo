@@ -1,6 +1,7 @@
 import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
 import useGetLabelsByTask from "@/hooks/queries/label/use-get-labels-by-task";
 import useGetProject from "@/hooks/queries/project/use-get-project";
+import useGetSprintsByProject from "@/hooks/queries/sprint/use-get-sprints-by-project";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import useGetTask from "@/hooks/queries/task/use-get-task";
 import { useGetActiveWorkspaceUsers } from "@/hooks/queries/workspace-users/use-get-active-workspace-users";
@@ -17,6 +18,7 @@ export function useTaskProperties(
   const { data: columns = [] } = useGetColumns(projectId);
   const { data: workspaceUsers } = useGetActiveWorkspaceUsers(workspaceId);
   const { data: labels = [] } = useGetLabelsByTask(taskId);
+  const { data: sprints = [] } = useGetSprintsByProject(projectId);
   const { data: workspaceProjects = [] } = useGetProjects({ workspaceId });
 
   const statusColumn = columns.find(
@@ -27,6 +29,7 @@ export function useTaskProperties(
     task,
     project,
     labels,
+    sprints,
     status: {
       label: getStatusDisplayLabel(task?.status ?? "", statusColumn?.name),
       isFinal: statusColumn?.isFinal ?? false,

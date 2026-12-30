@@ -14,6 +14,7 @@ import {
   columnTable,
   labelTable,
   projectTable,
+  sprintTable,
   taskTable,
 } from "../../database/schema";
 import { projectAccessCondition } from "../../project-access/project-access-condition";
@@ -85,6 +86,7 @@ async function getAssignedTasks(
         id: taskTable.id,
         projectId: taskTable.projectId,
         number: taskTable.number,
+        sprintNumber: sprintTable.number,
         title: taskTable.title,
         status: taskTable.status,
         statusName: statusColumn.name,
@@ -97,6 +99,7 @@ async function getAssignedTasks(
       })
       .from(taskTable)
       .innerJoin(projectTable, eq(taskTable.projectId, projectTable.id))
+      .leftJoin(sprintTable, eq(taskTable.sprintId, sprintTable.id))
       .leftJoinLateral(statusColumn, sql`true`)
       .where(openAndMine)
       .orderBy(

@@ -4,6 +4,7 @@ import { type JSX, useLayoutEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateShort } from "@/lib/format";
+import { formatTaskIdentifier } from "@/lib/format-sprint-id";
 import {
   type CalendarTask,
   getCalendarTaskStatusClass,
@@ -82,7 +83,11 @@ export default function MonthAgenda({
               {dayTasks.map((task) => {
                 const taskKey =
                   projectSlug && task.number != null
-                    ? `${projectSlug}-${task.number}`
+                    ? formatTaskIdentifier(
+                        projectSlug,
+                        task.number,
+                        task.sprintNumber,
+                      )
                     : undefined;
                 const range = `${formatDateShort(task.scheduleStart)} – ${formatDateShort(task.scheduleEnd)}`;
                 return (

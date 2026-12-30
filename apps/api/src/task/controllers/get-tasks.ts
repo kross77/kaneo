@@ -19,6 +19,7 @@ import {
   externalLinkTable,
   labelTable,
   projectTable,
+  sprintTable,
   taskTable,
   taskRelationTable,
   userTable,
@@ -193,6 +194,8 @@ async function getTasksPage(
     position: taskTable.position,
     createdAt: taskTable.createdAt,
     userId: taskTable.userId,
+    sprintId: taskTable.sprintId,
+    sprintNumber: sprintTable.number,
     assigneeName: userTable.name,
     assigneeId: userTable.id,
     assigneeImage: userTable.image,
@@ -203,6 +206,7 @@ async function getTasksPage(
     .select(taskSelection)
     .from(taskTable)
     .leftJoin(userTable, eq(taskTable.userId, userTable.id))
+    .leftJoin(sprintTable, eq(taskTable.sprintId, sprintTable.id))
     .leftJoin(projectTable, eq(taskTable.projectId, projectTable.id))
     .where(whereClause)
     .orderBy(orderByClause, asc(taskTable.id));

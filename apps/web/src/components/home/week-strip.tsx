@@ -5,6 +5,7 @@ import type { AssignedTask } from "@/fetchers/task/get-assigned-tasks";
 import { useLocalDay } from "@/hooks/use-local-day";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
+import { formatTaskIdentifier } from "@/lib/format-sprint-id";
 import { buildWeek } from "./build-week";
 
 type WeekStripProps = {
@@ -101,7 +102,11 @@ export function WeekStrip({ tasks, workspaceId }: WeekStripProps) {
                       ? t("workspace:myWork.due.overdue")
                       : task.number == null
                         ? task.projectSlug
-                        : `${task.projectSlug}-${task.number}`}
+                        : formatTaskIdentifier(
+                            task.projectSlug,
+                            task.number,
+                            task.sprintNumber,
+                          )}
                   </span>
                   <span className="truncate text-foreground text-xs">
                     {task.title}

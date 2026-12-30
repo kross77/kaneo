@@ -2976,6 +2976,21 @@
 			"secretHint": "Leave the secret blank to keep the current secret. Use the same secret in Tangled.",
 			"webhookUrl": "Webhook URL",
 			"repositoryDidHint": "Disconnect and reconnect Tangled to change the repository DID."
+		},
+		"projectSprints": {
+			"create": "Create sprint",
+			"createError": "Couldn't create the sprint.",
+			"delete": "Delete {{name}}",
+			"deleteError": "Couldn't delete the sprint.",
+			"empty": "No sprints yet",
+			"emptyDescription": "Create a sprint to group tasks and filter the board.",
+			"listDescription": "Each sprint gets an ID like S-KAN-1. Deleting a sprint leaves its tasks unsprinted.",
+			"listTitle": "Sprints",
+			"namePlaceholder": "Sprint name",
+			"pageTitle": "Sprints",
+			"subtitle": "Sprints for {{project}}. Tasks can belong to one sprint.",
+			"subtitleFallback": "Sprints for this project. Tasks can belong to one sprint.",
+			"title": "Sprints"
 		}
 	},
 	"navigation": {
@@ -3680,6 +3695,12 @@
 					"years_one": "anno",
 					"years_other": "anni"
 				}
+			},
+			"sprint": {
+				"create": "Create “{{name}}”",
+				"createError": "Failed to create sprint",
+				"placeholder": "Search sprints",
+				"updateError": "Failed to update sprint"
 			}
 		},
 		"backlog": {
@@ -3722,7 +3743,8 @@
 				"priority": "Priorità",
 				"assignee": "Assegnatario",
 				"dueDate": "Data scadenza",
-				"labels": "Etichette"
+				"labels": "Etichette",
+				"sprint": "Sprint"
 			},
 			"operators": {
 				"isAnyOf": "è uno di",
@@ -4022,6 +4044,10 @@
 			"durationSeconds": "{{seconds, number}} s",
 			"durationMinutes": "{{minutes, number}} min",
 			"durationHoursMinutes": "{{hours, number}} h {{minutes, number}} min"
+		},
+		"sprint": {
+			"label": "Sprint",
+			"none": "No sprint"
 		}
 	},
 	"invitations": {

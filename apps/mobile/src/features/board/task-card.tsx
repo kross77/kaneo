@@ -7,7 +7,7 @@ import { PriorityIcon } from "@/components/icons";
 import { Txt } from "@/components/text";
 import { LabelTag, Touch } from "@/components/ui";
 import type { BoardTask } from "@/lib/api/types";
-import { daysOverdue, formatDate, isOverdue, ticketId } from "@/lib/format";
+import { daysOverdue, formatDate, isOverdue, taskCardId } from "@/lib/format";
 import { useColors } from "@/theme";
 
 /** The web board card: mono ID, title, label dots, a meta row; overdue cards get a red ring. */
@@ -71,7 +71,7 @@ export function TaskCard({
         }}
       >
         <Txt variant="mono" tone="muted">
-          {ticketId(projectSlug, task.number)}
+          {taskCardId(projectSlug, task.number, task.sprintNumber)}
         </Txt>
         {task.assigneeName ? (
           <Avatar

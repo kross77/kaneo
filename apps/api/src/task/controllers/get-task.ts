@@ -10,6 +10,7 @@ import {
   taskTable,
   userTable,
   projectTable,
+  sprintTable,
   taskRelationTable,
 } from "../../database/schema";
 
@@ -35,6 +36,8 @@ async function getTask(taskId: string, board = false, userId?: string) {
       position: taskTable.position,
       createdAt: taskTable.createdAt,
       userId: taskTable.userId,
+      sprintId: taskTable.sprintId,
+      sprintNumber: sprintTable.number,
       assigneeName: userTable.name,
       assigneeId: userTable.id,
       projectId: taskTable.projectId,
@@ -42,6 +45,7 @@ async function getTask(taskId: string, board = false, userId?: string) {
     })
     .from(taskTable)
     .leftJoin(userTable, eq(taskTable.userId, userTable.id))
+    .leftJoin(sprintTable, eq(taskTable.sprintId, sprintTable.id))
     .where(eq(taskTable.id, taskId))
     .limit(1);
 

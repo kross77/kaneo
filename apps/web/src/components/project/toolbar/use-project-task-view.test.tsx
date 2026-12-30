@@ -31,6 +31,7 @@ vi.mock("@/components/project/task-filters/use-task-filter-options", () => ({
     labels: [{ id: "label", name: "Label", color: "red" }],
     customFields: [],
     usedCustomFieldValues: {},
+    sprints: [],
   }),
 }));
 afterEach(() => {

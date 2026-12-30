@@ -23,7 +23,7 @@ import {
   Touch,
 } from "@/components/ui";
 import type { BoardTask, Label, WorkspaceMember } from "@/lib/api/types";
-import { ticketId } from "@/lib/format";
+import { taskCardId } from "@/lib/format";
 import {
   PRIORITIES,
   priorityLabel,
@@ -328,7 +328,7 @@ export function QuickActionsSheet({
               }}
             >
               <Txt variant="mono" tone="muted">
-                {ticketId(projectSlug, task.number)}
+                {taskCardId(projectSlug, task.number, task.sprintNumber)}
               </Txt>
               <Txt variant="section" style={{ fontSize: 17, lineHeight: 22 }}>
                 {task.title}

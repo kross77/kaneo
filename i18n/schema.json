@@ -10901,6 +10901,66 @@
 						"fieldsDescription"
 					]
 				},
+				"projectSprints": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"pageTitle": {
+							"type": "string"
+						},
+						"title": {
+							"type": "string"
+						},
+						"subtitle": {
+							"type": "string"
+						},
+						"subtitleFallback": {
+							"type": "string"
+						},
+						"listTitle": {
+							"type": "string"
+						},
+						"listDescription": {
+							"type": "string"
+						},
+						"namePlaceholder": {
+							"type": "string"
+						},
+						"create": {
+							"type": "string"
+						},
+						"createError": {
+							"type": "string"
+						},
+						"empty": {
+							"type": "string"
+						},
+						"emptyDescription": {
+							"type": "string"
+						},
+						"delete": {
+							"type": "string"
+						},
+						"deleteError": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"pageTitle",
+						"title",
+						"subtitle",
+						"subtitleFallback",
+						"listTitle",
+						"listDescription",
+						"namePlaceholder",
+						"create",
+						"createError",
+						"empty",
+						"emptyDescription",
+						"delete",
+						"deleteError"
+					]
+				},
 				"sessions": {
 					"type": "object",
 					"additionalProperties": false,
@@ -12014,6 +12074,7 @@
 				"codeHosting",
 				"shared",
 				"projectCustomFields",
+				"projectSprints",
 				"sessions",
 				"adminSystem",
 				"adminOverview",
@@ -14431,6 +14492,19 @@
 						"project"
 					]
 				},
+				"sprint": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"label": {
+							"type": "string"
+						},
+						"none": {
+							"type": "string"
+						}
+					},
+					"required": ["label", "none"]
+				},
 				"move": {
 					"type": "object",
 					"additionalProperties": false,
@@ -14524,6 +14598,30 @@
 								}
 							},
 							"required": ["updateError", "clear"]
+						},
+						"sprint": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"placeholder": {
+									"type": "string"
+								},
+								"create": {
+									"type": "string"
+								},
+								"updateError": {
+									"type": "string"
+								},
+								"createError": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"placeholder",
+								"create",
+								"updateError",
+								"createError"
+							]
 						},
 						"recurrence": {
 							"type": "object",
@@ -14793,6 +14891,7 @@
 						"status",
 						"priority",
 						"dueDate",
+						"sprint",
 						"recurrence",
 						"startDate",
 						"labels"
@@ -15007,6 +15106,9 @@
 								},
 								"labels": {
 									"type": "string"
+								},
+								"sprint": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -15014,7 +15116,8 @@
 								"priority",
 								"assignee",
 								"dueDate",
-								"labels"
+								"labels",
+								"sprint"
 							]
 						},
 						"operators": {
@@ -16465,6 +16568,7 @@
 				"relations",
 				"subtasks",
 				"properties",
+				"sprint",
 				"move",
 				"popover",
 				"backlog",

@@ -7,6 +7,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { formatDate, formatDateShort } from "@/lib/format";
+import { formatTaskIdentifier } from "@/lib/format-sprint-id";
 import type { CalendarTask } from "./calendar-task-bar";
 
 type DayOverflowPopoverProps = {
@@ -62,7 +63,11 @@ export default function DayOverflowPopover({
               >
                 {projectSlug && task.number != null ? (
                   <span className="truncate text-[10px] text-muted-foreground">
-                    {projectSlug}-{task.number}
+                    {formatTaskIdentifier(
+                      projectSlug,
+                      task.number,
+                      task.sprintNumber,
+                    )}
                   </span>
                 ) : null}
                 <span className="w-full truncate text-xs font-medium text-foreground">

@@ -16,6 +16,7 @@ import {
   notificationTable,
   projectTable,
   sessionTable,
+  sprintTable,
   taskRelationTable,
   taskReminderSentTable,
   taskTable,
@@ -103,6 +104,7 @@ export const projectTableRelations = relations(
       references: [workspaceTable.id],
     }),
     tasks: many(taskTable),
+    sprints: many(sprintTable),
     assets: many(assetTable),
     columns: many(columnTable),
     workflowRules: many(workflowRuleTable),
@@ -147,6 +149,10 @@ export const taskTableRelations = relations(taskTable, ({ one, many }) => ({
   column: one(columnTable, {
     fields: [taskTable.columnId],
     references: [columnTable.id],
+  }),
+  sprint: one(sprintTable, {
+    fields: [taskTable.sprintId],
+    references: [sprintTable.id],
   }),
   timeEntries: many(timeEntryTable),
   activities: many(activityTable),
@@ -393,6 +399,14 @@ export const commentTableRelations = relations(commentTable, ({ one }) => ({
     fields: [commentTable.userId],
     references: [userTable.id],
   }),
+}));
+
+export const sprintTableRelations = relations(sprintTable, ({ one, many }) => ({
+  project: one(projectTable, {
+    fields: [sprintTable.projectId],
+    references: [projectTable.id],
+  }),
+  tasks: many(taskTable),
 }));
 
 export const customFieldDefinitionTableRelations = relations(

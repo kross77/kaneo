@@ -146,6 +146,7 @@ describe("saved label filters", () => {
               members: [],
               customFields: [],
               usedCustomFieldValues: {},
+              sprints: [],
             },
             tasks: [updatedTask],
             showStatus: false,

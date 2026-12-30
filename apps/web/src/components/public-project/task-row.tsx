@@ -8,6 +8,7 @@ import {
   isTaskCompleted,
 } from "@/lib/due-date-status";
 import { formatDateShort } from "@/lib/format";
+import { formatTaskIdentifier } from "@/lib/format-sprint-id";
 import { getInitials } from "@/lib/get-initials";
 import { getPriorityIcon } from "@/lib/priority";
 import type { ExternalLink } from "@/types/external-link";
@@ -50,7 +51,7 @@ export function PublicTaskRow({
       />
       <div className="pointer-events-none flex-1 min-w-0 flex items-center gap-3">
         <div className="text-xs font-mono text-muted-foreground shrink-0 font-medium">
-          {projectSlug}-{task.number}
+          {formatTaskIdentifier(projectSlug, task.number, task.sprintNumber)}
         </div>
         <div className="flex flex-col gap-1 flex-1 min-w-0">
           <h3 className="text-sm font-medium text-foreground truncate">

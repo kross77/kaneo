@@ -28,6 +28,10 @@ export const projectSchema = z
       description:
         "Highest task number issued in this project; the next task gets this plus one.",
     }),
+    lastSprintNumber: z.number().optional().openapi({
+      description:
+        "Highest sprint number issued in this project; the next sprint gets this plus one.",
+    }),
   })
   .openapi("Project");
 

@@ -1,6 +1,6 @@
 import { parseDateCondition } from "@/lib/task-filters/date-condition";
 import { formatDateCondition } from "./format-date-condition";
-import { CalendarDays, CircleDot, Tag, UserRound } from "lucide-react";
+import { CalendarDays, CircleDot, Tag, Timer, UserRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { getColumnIcon } from "@/lib/column";
 import { getPriorityLabel } from "@/lib/i18n/domain";
@@ -8,6 +8,8 @@ import { getPriorityIcon } from "@/lib/priority";
 import { countValues } from "@/lib/task-filters/count-values";
 import { DUE_DATE_OPTIONS } from "@/lib/task-filters/due-date-options";
 import { customFieldSubjectId } from "@/lib/task-filters/filter-subject-id";
+import { formatSprintId } from "@/lib/format-sprint-id";
+import { NO_SPRINT_FILTER_VALUE } from "@/lib/task-filters/no-sprint-filter-value";
 import {
   groupLabels,
   isLabelGroupSelected,
@@ -33,6 +35,7 @@ type UseFilterSubjectsInput = {
   columns?: ProjectWithTasks["columns"];
   tasks: Task[];
   showStatus: boolean;
+  projectSlug?: string;
 };
 
 export function useFilterSubjects({
@@ -41,6 +44,7 @@ export function useFilterSubjects({
   columns = [],
   tasks,
   showStatus,
+  projectSlug,
 }: UseFilterSubjectsInput): FilterSubject[] {
   const { t } = useTranslation();
   const { filters, toggleFilter, updateFilter, setNegated } = controls;
@@ -65,7 +69,7 @@ export function useFilterSubjects({
   });
 
   const listSubject = (
-    key: "status" | "priority" | "assignee" | "dueDate",
+    key: "status" | "priority" | "assignee" | "dueDate" | "sprint",
     fields: Pick<FilterSubject, "label" | "icon" | "options">,
   ) =>
     subject(key, {
@@ -119,6 +123,9 @@ export function useFilterSubjects({
         groupIdByLabel.get(labelGroupKey(label)),
       ),
     ),
+    sprint: countValues(tasks, (task) => [
+      task.sprintId ?? NO_SPRINT_FILTER_VALUE,
+    ]),
   };
 
   const core = [
@@ -192,6 +199,26 @@ export function useFilterSubjects({
     ),
     dateSubject("startDate"),
     dateSubject("dueDate"),
+    listSubject("sprint", {
+      label: t("tasks:boardFilters.subjects.sprint"),
+      icon: <Timer />,
+      options: [
+        {
+          value: NO_SPRINT_FILTER_VALUE,
+          label: t("tasks:sprint.none"),
+          count: counts.sprint[NO_SPRINT_FILTER_VALUE],
+        },
+        ...options.sprints.map((sprint) => {
+          const id = formatSprintId(projectSlug, sprint.number);
+          return {
+            value: sprint.id,
+            label: id ? `${id} ${sprint.name}` : sprint.name,
+            icon: <Timer />,
+            count: counts.sprint[sprint.id],
+          };
+        }),
+      ],
+    }),
   ];
 
   const customFields = options.customFields.map((field) => {

@@ -195,6 +195,16 @@ export function ticketId(
   return projectSlug ? `${projectSlug.toUpperCase()}-${number}` : `#${number}`;
 }
 
+export function taskCardId(
+  projectSlug?: string | null,
+  number?: number | null,
+  sprintNumber?: number | null,
+): string {
+  const ticket = ticketId(projectSlug, number);
+  if (!ticket || sprintNumber == null || !projectSlug) return ticket;
+  return `S-${projectSlug.toUpperCase()}-${sprintNumber} · ${ticket}`;
+}
+
 export function slugify(input: string): string {
   return input
     .toLowerCase()

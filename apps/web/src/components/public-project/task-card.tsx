@@ -8,6 +8,7 @@ import {
   isTaskCompleted,
 } from "@/lib/due-date-status";
 import { formatDateShort } from "@/lib/format";
+import { formatTaskIdentifier } from "@/lib/format-sprint-id";
 import { getInitials } from "@/lib/get-initials";
 import { getPriorityIcon } from "@/lib/priority";
 import type { ExternalLink } from "@/types/external-link";
@@ -79,7 +80,7 @@ export function PublicTaskCard({
       />
       <div className="pointer-events-none">
         <div className="text-[10px] font-mono text-muted-foreground mb-2">
-          {projectSlug}-{task.number}
+          {formatTaskIdentifier(projectSlug, task.number, task.sprintNumber)}
         </div>
 
         {task.assigneeName && (

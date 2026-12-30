@@ -12,6 +12,7 @@ import {
 import icons from "@/constants/project-icons";
 import useGetProject from "@/hooks/queries/project/use-get-project";
 import useGetTask from "@/hooks/queries/task/use-get-task";
+import { formatTaskIdentifier } from "@/lib/format-sprint-id";
 import { HeaderIconButton } from "./header-icon-button";
 import { TaskHeaderActions } from "./task-header-actions";
 import { useTaskCopyActions } from "./use-task-copy-actions";
@@ -74,7 +75,11 @@ export function TaskSheetHeader({
                   />
                 }
               >
-                {project.slug}-{task.number}
+                {formatTaskIdentifier(
+                  project.slug,
+                  task.number,
+                  task.sprintNumber,
+                )}
               </TooltipTrigger>
               <TooltipContent>
                 <ShortcutTooltipLabel

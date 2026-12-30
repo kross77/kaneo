@@ -19,6 +19,7 @@ import {
   isTaskCompleted,
 } from "@/lib/due-date-status";
 import { formatDateMedium, formatDateShort } from "@/lib/format";
+import { formatTaskIdentifier } from "@/lib/format-sprint-id";
 import { getInitials } from "@/lib/get-initials";
 import { getPriorityIcon } from "@/lib/priority";
 import type { ExternalLink } from "@/types/external-link";
@@ -111,7 +112,11 @@ export function PublicTaskDetailModal({
           <div className="flex items-center justify-between px-4 py-3 border-b border-border/70 shrink-0">
             <div className="flex items-center gap-2 min-w-0 flex-1">
               <span className="text-sm font-medium text-muted-foreground shrink-0">
-                {projectSlug.toUpperCase()}-{task.number}
+                {formatTaskIdentifier(
+                  projectSlug.toUpperCase(),
+                  task.number,
+                  task.sprintNumber,
+                )}
               </span>
               {statusLabel ? (
                 <span className="text-xs text-muted-foreground px-1.5 py-0.5 bg-muted rounded-md shrink-0">

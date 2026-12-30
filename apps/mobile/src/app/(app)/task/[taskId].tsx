@@ -35,7 +35,7 @@ import {
 import { useTaskDetail, useTaskExtras } from "@/features/task/use-task";
 import { userMessage } from "@/lib/api/client";
 import { api } from "@/lib/api/endpoints";
-import { ticketId } from "@/lib/format";
+import { taskCardId } from "@/lib/format";
 import { useMembers } from "@/lib/hooks";
 import { useAction } from "@/lib/query";
 import { useRealtime } from "@/lib/realtime";
@@ -97,7 +97,7 @@ export default function TaskScreen() {
   }
 
   const d = detail.data;
-  const ticket = ticketId(d.project?.slug, task.number);
+  const ticket = taskCardId(d.project?.slug, task.number, task.sprintNumber);
   const webLink = workspaceId
     ? `${session.serverUrl}/dashboard/workspace/${workspaceId}/project/${task.projectId}/task/${task.id}`
     : null;
