@@ -11,6 +11,7 @@ import { LabelChips } from "@/components/task-chips/label-chips";
 import { stopCardEvents } from "@/components/task-chips/stop-card-events";
 import { SubtasksChip } from "@/components/task-chips/subtasks-chip";
 import { cn } from "@/lib/cn";
+import { formatTaskIdentifier } from "@/lib/format-sprint-id";
 import { getPriorityLabel } from "@/lib/i18n/domain";
 import { getPriorityIcon } from "@/lib/priority";
 import { useUserPreferencesStore } from "@/store/user-preferences";
@@ -72,8 +73,8 @@ export function TaskRowBody({
         </TaskPriorityPopover>
       )}
       {showTaskNumbers && (
-        <span className="w-13 shrink-0 truncate font-mono text-muted-foreground text-xs">
-          {projectSlug}-{task.number}
+        <span className="shrink-0 font-mono text-muted-foreground text-xs">
+          {formatTaskIdentifier(projectSlug, task.number, task.sprintNumber)}
         </span>
       )}
 

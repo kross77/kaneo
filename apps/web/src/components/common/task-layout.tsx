@@ -14,6 +14,7 @@ import {
 import useGetProject from "@/hooks/queries/project/use-get-project";
 import useGetTask from "@/hooks/queries/task/use-get-task";
 import { useProjectWebSocket } from "@/hooks/use-project-websocket";
+import { formatTaskIdentifier } from "@/lib/format-sprint-id";
 import { getProjectUnavailableReason } from "@/lib/project-unavailable-reason";
 import ProjectUnavailable from "./project-unavailable";
 
@@ -47,7 +48,7 @@ export default function TaskLayout({
 
   const taskLabel =
     project?.slug && task?.number != null
-      ? `${project.slug}-${task.number}`
+      ? formatTaskIdentifier(project.slug, task.number, task.sprintNumber)
       : t("tasks:common.selectTask");
 
   const handleTaskSwitch = (nextTaskId: string) => {

@@ -27,6 +27,15 @@ export const taskSchema = z
       description: "The slug of the column the task sits in.",
     }),
     priority: z.string().openapi({ description: priorityDescription }),
+    sprintId: z
+      .string()
+      .nullable()
+      .optional()
+      .openapi({ description: "The sprint this task belongs to, if any." }),
+    sprintNumber: z.number().nullable().optional().openapi({
+      description:
+        "The sprint's per-project number, used in identifiers such as S-KAN-3.",
+    }),
     startDate: nullableResponseTimestamp,
     dueDate: nullableResponseTimestamp,
     recurrence: z.union([taskRecurrenceSchema, z.null()]).optional(),
@@ -107,6 +116,8 @@ export const boardTaskSchema = z
     }),
     status: z.string(),
     priority: z.string().openapi({ description: priorityDescription }),
+    sprintId: z.string().nullable().optional(),
+    sprintNumber: z.number().nullable().optional(),
     startDate: nullableResponseTimestamp,
     dueDate: nullableResponseTimestamp,
     recurrence: z.union([taskRecurrenceSchema, z.null()]),
@@ -297,6 +308,7 @@ export const assignedTasksSchema = z
           id: z.string(),
           projectId: z.string(),
           number: z.number().nullable(),
+          sprintNumber: z.number().nullable().optional(),
           title: z.string(),
           status: z.string().openapi({
             description: "The slug of the column the task sits in.",

@@ -125,6 +125,7 @@ export type TaskChanges = Partial<{
   assigneeId: string | null;
   startDate: string | null;
   dueDate: string | null;
+  sprintId: string | null;
 }>;
 
 export type ToastApi = {

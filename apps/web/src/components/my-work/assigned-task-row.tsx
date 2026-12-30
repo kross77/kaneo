@@ -3,6 +3,7 @@ import type { AssignedTask } from "@/fetchers/task/get-assigned-tasks";
 import { getColumnIcon } from "@/lib/column";
 import { getStatusDisplayLabel } from "@/lib/i18n/domain";
 import { resolveLabelColor } from "@/lib/label-color";
+import { formatTaskIdentifier } from "@/lib/format-sprint-id";
 import { getPriorityIcon } from "@/lib/priority";
 import { DueDateText } from "./due-date-text";
 
@@ -35,7 +36,11 @@ export function AssignedTaskRow({
       <span className="hidden w-16 shrink-0 truncate font-medium text-muted-foreground text-xs sm:block">
         {task.number == null
           ? task.projectSlug
-          : `${task.projectSlug}-${task.number}`}
+          : formatTaskIdentifier(
+              task.projectSlug,
+              task.number,
+              task.sprintNumber,
+            )}
       </span>
       <span className="min-w-0 flex-1 truncate text-foreground text-sm">
         {task.title}

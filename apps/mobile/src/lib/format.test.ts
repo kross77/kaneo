@@ -13,6 +13,7 @@ import {
   initials,
   parseDay,
   suggestProjectKey,
+  taskCardId,
   ticketId,
   toIsoDay,
 } from "./format";
@@ -64,6 +65,13 @@ describe("ticketId", () => {
     expect(ticketId("kan", 12)).toBe("KAN-12");
     expect(ticketId(null, 12)).toBe("#12");
     expect(ticketId("kan", null)).toBe("");
+  });
+});
+
+describe("taskCardId", () => {
+  it("puts the sprint identifier before the task identifier", () => {
+    expect(taskCardId("rou", 17, 1)).toBe("S-ROU-1 · ROU-17");
+    expect(taskCardId("rou", 17, null)).toBe("ROU-17");
   });
 });
 

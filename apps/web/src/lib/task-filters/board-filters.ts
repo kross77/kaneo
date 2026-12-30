@@ -5,6 +5,7 @@ export type BoardFilters = {
   dueDate: string[] | null;
   startDate?: string[] | null;
   labels: string[] | null;
+  sprint: string[] | null;
   customFields: Record<string, string[]> | null;
   negated?: string[] | null;
 };

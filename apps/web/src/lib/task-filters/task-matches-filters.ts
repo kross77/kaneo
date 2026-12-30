@@ -10,6 +10,7 @@ import type { BoardFilters } from "./board-filters";
 import { matchesDateCondition, parseDateCondition } from "./date-condition";
 import { DUE_DATE_FILTER_VALUES } from "./due-date-filter-values";
 import { customFieldSubjectId } from "./filter-subject-id";
+import { NO_SPRINT_FILTER_VALUE } from "./no-sprint-filter-value";
 
 export type TaskFilterContext = {
   query?: string;
@@ -32,6 +33,10 @@ function matchesQuery(task: Task, context: TaskFilterContext) {
     taskNumber && context.projectSlug
       ? `${context.projectSlug}-${taskNumber}`.toLowerCase()
       : "";
+  const sprintIdentifier =
+    task.sprintNumber != null && context.projectSlug
+      ? `s-${context.projectSlug}-${task.sprintNumber}`.toLowerCase()
+      : "";
 
   return (
     context.descriptionMatches?.has(task.id) ||
@@ -39,6 +44,7 @@ function matchesQuery(task: Task, context: TaskFilterContext) {
     (task.description?.toLowerCase() ?? "").includes(query) ||
     taskNumber.includes(query) ||
     (identifier !== "" && identifier.startsWith(query)) ||
+    (sprintIdentifier !== "" && sprintIdentifier.startsWith(query)) ||
     (taskNumber !== "" && `#${taskNumber}`.startsWith(query))
   );
 }
@@ -133,6 +139,16 @@ export function taskMatchesFilters(
             ? context.labelIds.has(label.id)
             : filters.labels?.includes(label.id),
         ),
+    ],
+    [
+      "sprint",
+      filters.sprint,
+      () =>
+        filters.sprint?.some((value) =>
+          value === NO_SPRINT_FILTER_VALUE
+            ? !task.sprintId
+            : task.sprintId === value,
+        ) ?? false,
     ],
   ];
 

@@ -151,6 +151,7 @@ async function moveTask({
         projectId: destinationProjectId,
         status: resolvedColumn.slug,
         columnId: resolvedColumn.id,
+        sprintId: null,
         number: nextTaskNumber,
         position: nextPosition,
       })

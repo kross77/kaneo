@@ -974,6 +974,7 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       priority,
       status,
       userId,
+      sprintId,
       recurrence,
       customFields,
       draftAssetIds,
@@ -1003,6 +1004,7 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       recurrence,
       customFields,
       draftAssetIds,
+      sprintId,
     });
 
     return c.json(task, 200);

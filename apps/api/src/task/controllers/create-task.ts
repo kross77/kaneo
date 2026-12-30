@@ -27,6 +27,7 @@ import {
   assertValidTaskStatus,
   isCustomFieldValueEmpty,
 } from "../validate-task-fields";
+import { assertSprintInProject } from "../../sprint/assert-sprint-in-project";
 import { claimTaskNumber } from "./claim-task-numbers";
 import { nextTaskPosition } from "./next-task-position";
 
@@ -64,6 +65,7 @@ async function createTask({
   recurrence,
   customFields,
   draftAssetIds,
+  sprintId,
 }: {
   projectId: string;
   currentUserId: string;
@@ -77,12 +79,17 @@ async function createTask({
   recurrence?: TaskRecurrence;
   customFields?: CustomFieldInput[];
   draftAssetIds?: string[];
+  sprintId?: string | null;
 }) {
   const resolvedStatus = status || "to-do";
   const resolvedPriority = priority || "no-priority";
   const normalizedCustomFields = deduplicateCustomFields(customFields);
 
   const normalizedUserId = userId?.trim() || undefined;
+  const normalizedSprintId = sprintId?.trim() || null;
+  if (normalizedSprintId) {
+    await assertSprintInProject(normalizedSprintId, projectId);
+  }
 
   await assertValidTaskStatus(resolvedStatus, projectId);
 
@@ -174,6 +181,7 @@ async function createTask({
       .values({
         projectId,
         userId: normalizedUserId ?? null,
+        sprintId: normalizedSprintId,
         title: title || "",
         status: resolvedStatus,
         columnId: column?.id ?? null,

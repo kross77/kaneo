@@ -25,6 +25,7 @@ import notificationPreferences from "./notification-preferences";
 import oauth from "./oauth";
 import project from "./project";
 import search from "./search";
+import sprint from "./sprint";
 import slackIntegration from "./slack-integration";
 import task from "./task";
 import taskRelation from "./task-relation";
@@ -103,6 +104,7 @@ export function registerAuthenticatedRoutes(api: OpenAPIHono<ApiEnvironment>) {
   const invitationApi = api.route("/invitation", invitation);
   const workspaceApi = api.route("/workspace", workspace);
   const customFieldApi = api.route("/custom-field", customField);
+  const sprintApi = api.route("/sprint", sprint);
   const importApi = api.route("/import", importRoutes);
   const userApi = api.route("/user", user);
   const adminApi = api.route("/admin", admin);
@@ -139,6 +141,7 @@ export function registerAuthenticatedRoutes(api: OpenAPIHono<ApiEnvironment>) {
     invitationApi,
     workspaceApi,
     customFieldApi,
+    sprintApi,
     importApi,
     userApi,
     adminApi,

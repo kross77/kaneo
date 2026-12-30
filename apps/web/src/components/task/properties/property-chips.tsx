@@ -1,8 +1,9 @@
-import { ArrowRight, Calendar } from "lucide-react";
+import { ArrowRight, Calendar, Timer } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { propertyChipClass } from "@/components/custom-fields/property-chip-class";
 import icons from "@/constants/project-icons";
 import { cn } from "@/lib/cn";
+import { formatSprintId } from "@/lib/format-sprint-id";
 import { getColumnIcon } from "@/lib/column";
 import { formatDateShort } from "@/lib/format";
 import { getPriorityLabel } from "@/lib/i18n/domain";
@@ -14,6 +15,7 @@ import TaskLabelsPopover from "../task-labels-popover";
 import TaskMovePopover from "../task-move-popover";
 import TaskPriorityPopover from "../task-priority-popover";
 import { TaskRecurrenceBadge } from "../task-recurrence-badge";
+import TaskSprintPopover from "../task-sprint-popover";
 import TaskStartDatePopover from "../task-start-date-popover";
 import TaskStatusPopover from "../task-status-popover";
 import { AssigneeAvatar } from "./assignee-avatar";
@@ -42,8 +44,16 @@ export function PropertyChips({
   className,
 }: PropertyChipsProps) {
   const { t } = useTranslation();
-  const { task, project, labels, status, assignee, dueStatus, canMoveTask } =
-    useTaskProperties(taskId, projectId, workspaceId);
+  const {
+    task,
+    project,
+    labels,
+    sprints,
+    status,
+    assignee,
+    dueStatus,
+    canMoveTask,
+  } = useTaskProperties(taskId, projectId, workspaceId);
 
   if (!task) return null;
 
@@ -132,6 +142,22 @@ export function PropertyChips({
             </button>
           </TaskDueDatePopover>
         </div>
+        <TaskSprintPopover task={task}>
+          <button type="button" data-task-action="sprint" className={chip}>
+            <Timer className="text-muted-foreground" />
+            <span
+              className={cn(
+                "max-w-32 truncate",
+                !task.sprintId && "text-muted-foreground",
+              )}
+            >
+              {formatSprintId(
+                project?.slug,
+                sprints.find((sprint) => sprint.id === task.sprintId)?.number,
+              ) || t("tasks:sprint.none")}
+            </span>
+          </button>
+        </TaskSprintPopover>
         <TaskLabelsPopover task={task} workspaceId={workspaceId}>
           <button
             type="button"

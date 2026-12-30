@@ -165,6 +165,8 @@ export type BoardTask = {
   position?: number | null;
   createdAt?: string | null;
   userId?: string | null;
+  sprintId?: string | null;
+  sprintNumber?: number | null;
   assigneeName?: string | null;
   assigneeId?: string | null;
   assigneeImage?: string | null;
@@ -217,6 +219,8 @@ export type Task = {
   descriptionDeferred?: boolean | null;
   status: string;
   priority?: string | null;
+  sprintId?: string | null;
+  sprintNumber?: number | null;
   startDate?: string | null;
   dueDate?: string | null;
   createdAt?: string | null;

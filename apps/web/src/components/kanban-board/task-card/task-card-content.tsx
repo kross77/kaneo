@@ -28,6 +28,7 @@ import { useDeleteTask } from "@/hooks/mutations/task/use-delete-task";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { useGetActiveWorkspaceUsers } from "@/hooks/queries/workspace-users/use-get-active-workspace-users";
 import { cn } from "@/lib/cn";
+import { formatTaskIdentifier } from "@/lib/format-sprint-id";
 import { isOwnDomEvent } from "@/lib/is-own-dom-event";
 import { isTaskCompleted } from "@/lib/due-date-status";
 import { toast } from "@/lib/toast";
@@ -60,6 +61,11 @@ function TaskCardContent({
   );
   const projectId = useCachedProject((project) => project.id);
   const projectSlug = useCachedProject((project) => project.slug);
+  const taskIdentifier = formatTaskIdentifier(
+    projectSlug,
+    task.number,
+    task.sprintNumber,
+  );
   const taskIsCompleted =
     isFinalColumn ?? isTaskCompleted(task.status, columns);
   const hasPriority = Boolean(task.priority) && task.priority !== "no-priority";
@@ -163,7 +169,7 @@ function TaskCardContent({
                           : "text-board-id",
                       )}
                     >
-                      {projectSlug}-{task.number}
+                      {taskIdentifier}
                     </span>
                   )}
                 </div>

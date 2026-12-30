@@ -37,6 +37,8 @@ type Task = {
   createdAt: string;
   updatedAt?: string;
   userId: string | null;
+  sprintId?: string | null;
+  sprintNumber?: number | null;
   assigneeId: string | null;
   assigneeName: string | null;
   assigneeImage?: string | null;

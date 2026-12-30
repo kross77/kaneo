@@ -50,6 +50,7 @@ export function useProjectTaskView({
     columns: project?.columns,
     tasks,
     showStatus: scope !== "backlog",
+    projectSlug: project?.slug,
   });
 
   return { search, setSearch, descriptionSearch, filters, subjects };

@@ -385,6 +385,7 @@ async function duplicateTask({
           title: title?.trim() || sourceTask.title,
           status,
           columnId: column?.id ?? null,
+          sprintId: sourceTask.sprintId,
           ...dates,
           recurrence,
           description,

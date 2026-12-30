@@ -82,6 +82,11 @@ export const createTaskBody = z.object({
   priority,
   status: z.string().openapi({ description: "The target column's slug." }),
   userId: z.string().optional().openapi({ description: "Assignee, if any." }),
+  sprintId: z
+    .string()
+    .nullable()
+    .optional()
+    .openapi({ description: "Sprint in this project, if any." }),
   recurrence: taskRecurrenceSchema
     .optional()
     .openapi({ description: "Omit to create a task that does not repeat." }),
@@ -113,6 +118,7 @@ export const patchTaskBody = updateTaskBody
     startDate: z.string().nullable(),
     dueDate: z.string().nullable(),
     userId: z.string().nullable(),
+    sprintId: z.string().nullable(),
   })
   .partial()
   .refine(

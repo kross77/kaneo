@@ -2878,6 +2878,21 @@
 			"secretHint": "Leave the secret blank to keep the current secret. Use the same secret in Tangled.",
 			"webhookUrl": "Webhook URL",
 			"repositoryDidHint": "Disconnect and reconnect Tangled to change the repository DID."
+		},
+		"projectSprints": {
+			"create": "Create sprint",
+			"createError": "Couldn't create the sprint.",
+			"delete": "Delete {{name}}",
+			"deleteError": "Couldn't delete the sprint.",
+			"empty": "No sprints yet",
+			"emptyDescription": "Create a sprint to group tasks and filter the board.",
+			"listDescription": "Each sprint gets an ID like S-KAN-1. Deleting a sprint leaves its tasks unsprinted.",
+			"listTitle": "Sprints",
+			"namePlaceholder": "Sprint name",
+			"pageTitle": "Sprints",
+			"subtitle": "Sprints for {{project}}. Tasks can belong to one sprint.",
+			"subtitleFallback": "Sprints for this project. Tasks can belong to one sprint.",
+			"title": "Sprints"
 		}
 	},
 	"navigation": {
@@ -3564,6 +3579,12 @@
 					"weeks_other": "週",
 					"years_other": "年"
 				}
+			},
+			"sprint": {
+				"create": "Create “{{name}}”",
+				"createError": "Failed to create sprint",
+				"placeholder": "Search sprints",
+				"updateError": "Failed to update sprint"
 			}
 		},
 		"backlog": {
@@ -3606,7 +3627,8 @@
 				"priority": "優先順序",
 				"assignee": "負責人",
 				"dueDate": "截止日期",
-				"labels": "標籤"
+				"labels": "標籤",
+				"sprint": "Sprint"
 			},
 			"operators": {
 				"isAnyOf": "為以下任一",
@@ -3878,6 +3900,10 @@
 			"durationSeconds": "{{seconds, number}}秒",
 			"durationMinutes": "{{minutes, number}}分",
 			"durationHoursMinutes": "{{hours, number}}小時 {{minutes, number}}分"
+		},
+		"sprint": {
+			"label": "Sprint",
+			"none": "No sprint"
 		}
 	},
 	"invitations": {

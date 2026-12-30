@@ -11,6 +11,7 @@ import {
 } from "../../utils/validate-dates";
 import type { z } from "../../openapi";
 import type { patchTaskBody } from "../schema";
+import { assertSprintInProject } from "../../sprint/assert-sprint-in-project";
 import { resolveTaskStatusColumn } from "./resolve-task-status-column";
 import {
   publishTaskMutation,
@@ -27,12 +28,13 @@ export async function patchTask(
   actorId: string,
   input: z.infer<typeof patchTaskBody>,
 ) {
-  const { startDate, dueDate, userId, ...fields } = input;
+  const { startDate, dueDate, userId, sprintId, ...fields } = input;
   const changes = {
     ...fields,
     startDate: parseDate(startDate, "startDate"),
     dueDate: parseDate(dueDate, "dueDate"),
     userId: userId === undefined ? undefined : userId?.trim() || null,
+    sprintId: sprintId === undefined ? undefined : sprintId?.trim() || null,
     columnId: undefined as string | null | undefined,
   };
 
@@ -80,6 +82,9 @@ export async function patchTask(
     }
     if (changes.userId && changes.userId !== before.userId) {
       await assertAssignableUser(changes.userId, workspaceId, project.id, tx);
+    }
+    if (changes.sprintId) {
+      await assertSprintInProject(changes.sprintId, project.id, tx);
     }
 
     const [after] = await tx

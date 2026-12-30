@@ -12,6 +12,7 @@ const noFilters: BoardFilters = {
   assignee: null,
   dueDate: null,
   labels: null,
+  sprint: null,
   customFields: null,
 };
 
@@ -145,6 +146,40 @@ describe("taskMatchesFilters", () => {
       ).toBe(expected);
     },
   );
+
+  it("matches sprint filters, including tasks with no sprint", () => {
+    expect(
+      taskMatchesFilters(
+        task({ sprintId: "sprint-1" }),
+        { ...noFilters, sprint: ["sprint-1"] },
+        context,
+      ),
+    ).toBe(true);
+    expect(
+      taskMatchesFilters(
+        task({ sprintId: null }),
+        { ...noFilters, sprint: ["noSprint"] },
+        context,
+      ),
+    ).toBe(true);
+    expect(
+      taskMatchesFilters(
+        task({ sprintId: "sprint-2" }),
+        { ...noFilters, sprint: ["sprint-1"] },
+        context,
+      ),
+    ).toBe(false);
+  });
+
+  it("matches a sprint identifier in search", () => {
+    expect(
+      taskMatchesFilters(task({ number: 17, sprintNumber: 1 }), noFilters, {
+        ...context,
+        projectSlug: "ROU",
+        query: "s-rou-1",
+      }),
+    ).toBe(true);
+  });
 
   it("treats a missing custom field value as not matching a negated filter", () => {
     expect(

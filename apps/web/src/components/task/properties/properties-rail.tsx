@@ -1,9 +1,10 @@
-import { Calendar, CalendarDays } from "lucide-react";
+import { Calendar, CalendarDays, Timer } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import icons from "@/constants/project-icons";
 import { getColumnIcon } from "@/lib/column";
 import { cn } from "@/lib/cn";
 import { formatDateShort } from "@/lib/format";
+import { formatSprintId } from "@/lib/format-sprint-id";
 import { getPriorityLabel } from "@/lib/i18n/domain";
 import { getPriorityIcon } from "@/lib/priority";
 import { TaskCustomFieldRows } from "../custom-fields/task-custom-field-rows";
@@ -13,6 +14,7 @@ import TaskLabelsPopover from "../task-labels-popover";
 import TaskMovePopover from "../task-move-popover";
 import TaskPriorityPopover from "../task-priority-popover";
 import { TaskRecurrenceBadge } from "../task-recurrence-badge";
+import TaskSprintPopover from "../task-sprint-popover";
 import TaskStartDatePopover from "../task-start-date-popover";
 import TaskStatusPopover from "../task-status-popover";
 import { AssigneeAvatar } from "./assignee-avatar";
@@ -36,8 +38,16 @@ export function PropertiesRail({
   className,
 }: PropertiesRailProps) {
   const { t } = useTranslation();
-  const { task, project, labels, status, assignee, dueStatus, canMoveTask } =
-    useTaskProperties(taskId, projectId, workspaceId);
+  const {
+    task,
+    project,
+    labels,
+    sprints,
+    status,
+    assignee,
+    dueStatus,
+    canMoveTask,
+  } = useTaskProperties(taskId, projectId, workspaceId);
 
   if (!task) return null;
 
@@ -99,6 +109,25 @@ export function PropertiesRail({
               </span>
             </PropertyValue>
           </TaskAssigneePopover>
+        </PropertyRow>
+
+        <PropertyRow label={t("tasks:sprint.label")}>
+          <TaskSprintPopover task={task}>
+            <PropertyValue data-task-action="sprint">
+              <Timer className="text-muted-foreground" />
+              <span
+                className={cn(
+                  "truncate",
+                  !task.sprintId && "text-muted-foreground",
+                )}
+              >
+                {formatSprintId(
+                  project?.slug,
+                  sprints.find((sprint) => sprint.id === task.sprintId)?.number,
+                ) || t("tasks:sprint.none")}
+              </span>
+            </PropertyValue>
+          </TaskSprintPopover>
         </PropertyRow>
 
         <PropertyRow label={t("tasks:properties.labels")} align="start">
